@@ -42,7 +42,7 @@ class DashboardPage extends ConsumerWidget {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('$greet, $first 👋', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                    Text('$greet, $first', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
                     Text(role == 'applicant'
                         ? 'Protect your next big idea. Start a new application or track your existing ones.'
