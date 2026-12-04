@@ -117,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
       );
     }
     return _AuthLayout(
-      title: 'Welcome back 👋',
+      title: 'Welcome back',
       subtitle: 'Sign in to manage your intellectual property.',
       form: Form(
         key: _form,
