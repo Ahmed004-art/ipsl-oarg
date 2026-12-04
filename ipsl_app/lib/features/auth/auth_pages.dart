@@ -1,0 +1,468 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, OtpType;
+import '../../core/avatar.dart';
+import '../../core/config.dart';
+import '../../core/providers.dart';
+import '../../core/theme.dart';
+import '../../core/widgets.dart';
+
+/// Split-screen auth layout: brand panel left, form right.
+class _AuthLayout extends StatelessWidget {
+  final String title, subtitle;
+  final Widget form;
+  const _AuthLayout({required this.title, required this.subtitle, required this.form});
+  @override
+  Widget build(BuildContext context) {
+    final wide = isWide(context);
+    final t = Theme.of(context).textTheme;
+    final formSide = Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (!wide) ...[Align(alignment: Alignment.centerLeft, child: GestureDetector(onTap: () => context.go('/'), child: const BrandLogo())), const SizedBox(height: 36)],
+            Text(title, style: t.headlineMedium),
+            const SizedBox(height: 6),
+            Text(subtitle, style: t.bodyMedium?.copyWith(color: t.bodyMedium?.color?.withValues(alpha: .6))),
+            const SizedBox(height: 28),
+            form,
+          ]),
+        ).animate().fadeIn(duration: 400.ms).slideY(begin: .05),
+      ),
+    );
+    if (!wide) return Scaffold(body: SafeArea(child: formSide));
+    return Scaffold(
+      body: Row(children: [
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(gradient: Brand.heroGradient),
+            padding: const EdgeInsets.all(48),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              GestureDetector(onTap: () => context.go('/'), child: const MouseRegion(cursor: SystemMouseCursors.click, child: BrandLogo(light: true))),
+              const Spacer(),
+              Text('Your creativity,\nlegally protected.',
+                  style: t.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
+              const SizedBox(height: 18),
+              Text('Join innovators, artists, startups and researchers protecting their work with the Registrar General.',
+                  style: t.titleMedium?.copyWith(color: Colors.white70, height: 1.5)),
+              const SizedBox(height: 32),
+              for (final s in const [
+                'Secure, encrypted accounts with role-based access',
+                'Real-time status tracking and notifications',
+                'QR-verifiable digital certificates',
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(children: [
+                    const Icon(Icons.check_circle_rounded, color: Brand.gold),
+                    const SizedBox(width: 12),
+                    Text(s, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+              const Spacer(),
+              const Text('A Digital Public Good for Sierra Leone 🇸🇱', style: TextStyle(color: Colors.white54)),
+            ]),
+          ),
+        ),
+        Expanded(child: formSide),
+      ]),
+    );
+  }
+}
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final _form = GlobalKey<FormState>();
+  final email = TextEditingController(), pass = TextEditingController();
+  bool busy = false, obscure = true, unconfirmed = false;
+
+  Future<void> submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => busy = true);
+    try {
+      await sb.auth.signInWithPassword(email: email.text.trim(), password: pass.text);
+      await AvatarService.flushPending();
+      // router redirect handles navigation
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      if (e.message.toLowerCase().contains('not confirmed')) {
+        setState(() => unconfirmed = true);
+      } else {
+        toast(context, friendlyError(e), error: true);
+      }
+    } catch (e) {
+      if (mounted) toast(context, friendlyError(e), error: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (unconfirmed) {
+      return _AuthLayout(
+        title: 'Confirm your email',
+        subtitle: 'Your account is not activated yet.',
+        form: AwaitConfirmation(email: email.text.trim(), password: pass.text, onBack: () => setState(() => unconfirmed = false)),
+      );
+    }
+    return _AuthLayout(
+      title: 'Welcome back 👋',
+      subtitle: 'Sign in to manage your intellectual property.',
+      form: Form(
+        key: _form,
+        child: AutofillGroup(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextFormField(
+              controller: email,
+              autofillHints: const [AutofillHints.email],
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded)),
+              validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : 'Enter a valid email',
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: pass,
+              obscureText: obscure,
+              autofillHints: const [AutofillHints.password],
+              onFieldSubmitted: (_) => submit(),
+              decoration: InputDecoration(
+                labelText: 'Password',
+                prefixIcon: const Icon(Icons.lock_rounded),
+                suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded), onPressed: () => setState(() => obscure = !obscure)),
+              ),
+              validator: (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
+            ),
+            Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => context.go('/forgot'), child: const Text('Forgot password?'))),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: busy ? null : submit,
+              child: busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Sign in'),
+            ),
+            const SizedBox(height: 20),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Text("Don't have an account?"),
+              TextButton(onPressed: () => context.go('/register'), child: const Text('Create one')),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+  @override
+  State<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends State<RegisterPage> {
+  final _form = GlobalKey<FormState>();
+  final name = TextEditingController(), email = TextEditingController(), phone = TextEditingController(),
+      org = TextEditingController(), pass = TextEditingController(), pass2 = TextEditingController();
+  bool busy = false, agreed = false, obscure = true;
+  Uint8List? photo;
+  bool awaiting = false;
+  String? photoExt;
+
+  double get strength {
+    final p = pass.text;
+    var s = 0.0;
+    if (p.length >= 8) s += .25;
+    if (RegExp(r'[A-Z]').hasMatch(p)) s += .25;
+    if (RegExp(r'[0-9]').hasMatch(p)) s += .25;
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(p)) s += .25;
+    return s;
+  }
+
+  Future<void> submit() async {
+    if (!_form.currentState!.validate()) return;
+    if (!agreed) return toast(context, 'Please accept the terms and privacy notice', error: true);
+    setState(() => busy = true);
+    try {
+      if (photo != null) {
+        PendingAvatar.bytes = photo;
+        PendingAvatar.ext = photoExt;
+        PendingAvatar.email = email.text.trim();
+      }
+      final res = await sb.auth.signUp(
+        email: email.text.trim(),
+        password: pass.text,
+        data: {'full_name': name.text.trim(), 'phone': phone.text.trim(), 'organization': org.text.trim()},
+        emailRedirectTo: '${AppConfig.publicWebUrl}/dashboard',
+      );
+      if (res.session != null) await AvatarService.flushPending();
+      if (!mounted) return;
+      if (res.session == null) setState(() => awaiting = true); // show "confirm your email" screen
+    } catch (e) {
+      if (mounted) toast(context, friendlyError(e), error: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (awaiting) {
+      return _AuthLayout(
+        title: 'Confirm your email',
+        subtitle: 'One last step to activate your account.',
+        form: AwaitConfirmation(email: email.text.trim(), password: pass.text, onBack: () => setState(() => awaiting = false)),
+      );
+    }
+    final s = strength;
+    final sc = s <= .25 ? Brand.danger : s <= .5 ? Colors.orange : s <= .75 ? Colors.amber : Brand.green;
+    return _AuthLayout(
+      title: 'Create your account',
+      subtitle: 'It takes less than a minute. Free for all Sierra Leoneans.',
+      form: Form(
+        key: _form,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Column(children: [
+              GestureDetector(
+                onTap: () async {
+                  try {
+                    final r = await AvatarService.pick();
+                    if (r != null) setState(() { photo = r.$1; photoExt = r.$2; });
+                  } catch (e) {
+                    if (context.mounted) toast(context, friendlyError(e), error: true);
+                  }
+                },
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: Stack(children: [
+                    UserAvatar(bytes: photo, name: name.text.isEmpty ? '+' : name.text, radius: 46),
+                    Positioned(right: 0, bottom: 0, child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(color: Brand.gold, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                      child: const Icon(Icons.photo_camera_rounded, size: 16, color: Brand.navy),
+                    )),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(photo == null ? 'Add a profile photo (optional)' : 'Looking good! Tap to change',
+                  style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
+            ]),
+          ),
+          const SizedBox(height: 18),
+          TextFormField(controller: name, textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'Full legal name', prefixIcon: Icon(Icons.badge_rounded)),
+              validator: (v) => (v ?? '').trim().split(' ').length < 2 ? 'Enter first and last name' : null),
+          const SizedBox(height: 14),
+          TextFormField(controller: email, keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded)),
+              validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : 'Enter a valid email'),
+          const SizedBox(height: 14),
+          TextFormField(controller: phone, keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(labelText: 'Phone number', hintText: '+232 76 123456', prefixIcon: Icon(Icons.phone_rounded)),
+              validator: (v) => RegExp(r'^\+?[0-9 ]{8,15}$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid phone number'),
+          const SizedBox(height: 14),
+          TextFormField(controller: org,
+              decoration: const InputDecoration(labelText: 'Organisation (optional)', prefixIcon: Icon(Icons.business_rounded))),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: pass,
+            obscureText: obscure,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_rounded),
+              suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded), onPressed: () => setState(() => obscure = !obscure)),
+            ),
+            validator: (v) => strength < .75 ? 'Use 8+ chars with upper-case, number & symbol' : null,
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(value: s, minHeight: 6, color: sc, backgroundColor: sc.withValues(alpha: .15))),
+          const SizedBox(height: 14),
+          TextFormField(controller: pass2, obscureText: true,
+              decoration: const InputDecoration(labelText: 'Confirm password', prefixIcon: Icon(Icons.lock_outline_rounded)),
+              validator: (v) => v != pass.text ? 'Passwords do not match' : null),
+          const SizedBox(height: 10),
+          CheckboxListTile(
+            value: agreed,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            onChanged: (v) => setState(() => agreed = v ?? false),
+            title: const Text('I agree to the Terms of Use and consent to processing of my personal data for IP registration, '
+                'in line with Sierra Leone data protection principles.', style: TextStyle(fontSize: 13)),
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: busy ? null : submit,
+            child: busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Create account'),
+          ),
+          const SizedBox(height: 16),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Text('Already registered?'),
+            TextButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class ForgotPasswordPage extends StatefulWidget {
+  const ForgotPasswordPage({super.key});
+  @override
+  State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
+}
+
+class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
+  final email = TextEditingController();
+  bool busy = false, sent = false;
+  @override
+  Widget build(BuildContext context) {
+    return _AuthLayout(
+      title: 'Reset your password',
+      subtitle: 'We\'ll email you a secure link to set a new password.',
+      form: sent
+          ? Column(children: [
+              const Icon(Icons.mark_email_read_rounded, size: 64, color: Brand.green),
+              const SizedBox(height: 12),
+              Text('If an account exists for ${email.text}, a reset link is on its way.', textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              OutlinedButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
+            ])
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              TextField(controller: email, decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded))),
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: busy
+                    ? null
+                    : () async {
+                        setState(() => busy = true);
+                        try {
+                          await sb.auth.resetPasswordForEmail(email.text.trim());
+                          setState(() => sent = true);
+                        } catch (e) {
+                          if (context.mounted) toast(context, friendlyError(e), error: true);
+                        } finally {
+                          if (mounted) setState(() => busy = false);
+                        }
+                      },
+                child: const Text('Send reset link'),
+              ),
+              TextButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
+            ]),
+    );
+  }
+}
+
+
+/// Waits for the user to confirm their email on ANY device (e.g. their phone).
+/// Polls sign-in in the background; the moment the address is confirmed this
+/// browser signs in and the router sends the user to their dashboard.
+class AwaitConfirmation extends StatefulWidget {
+  final String email, password;
+  final VoidCallback onBack;
+  const AwaitConfirmation({super.key, required this.email, required this.password, required this.onBack});
+  @override
+  State<AwaitConfirmation> createState() => _AwaitConfirmationState();
+}
+
+class _AwaitConfirmationState extends State<AwaitConfirmation> {
+  Timer? timer;
+  bool checking = false, resending = false;
+  int cooldown = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 12), (_) => check());
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> check({bool manual = false}) async {
+    if (checking || sb.auth.currentSession != null) return;
+    setState(() => checking = true);
+    try {
+      await sb.auth.signInWithPassword(email: widget.email, password: widget.password);
+      timer?.cancel();
+      await AvatarService.flushPending();
+      if (mounted) context.go('/dashboard');
+    } on AuthException catch (e) {
+      if (manual && mounted) {
+        toast(context, e.message.toLowerCase().contains('not confirmed') ? 'Not confirmed yet — tap the link in your email.' : e.message);
+      }
+    } catch (_) {}
+    if (mounted) setState(() => checking = false);
+  }
+
+  Future<void> resend() async {
+    setState(() => resending = true);
+    try {
+      await sb.auth.resend(type: OtpType.signup, email: widget.email, emailRedirectTo: '${AppConfig.publicWebUrl}/dashboard');
+      if (mounted) toast(context, 'Confirmation email sent again');
+      setState(() => cooldown = 60);
+      Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted || cooldown <= 1) { t.cancel(); if (mounted) setState(() => cooldown = 0); return; }
+        setState(() => cooldown--);
+      });
+    } catch (e) {
+      if (mounted) toast(context, friendlyError(e), error: true);
+    }
+    if (mounted) setState(() => resending = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Center(
+        child: Container(
+          padding: const EdgeInsets.all(26),
+          decoration: BoxDecoration(color: Brand.green.withValues(alpha: .1), shape: BoxShape.circle),
+          child: const Icon(Icons.mark_email_unread_rounded, size: 56, color: Brand.green),
+        ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(begin: const Offset(.94, .94), end: const Offset(1.04, 1.04), duration: 1200.ms),
+      ),
+      const SizedBox(height: 22),
+      Text('We sent a confirmation link to', textAlign: TextAlign.center, style: t.bodyMedium),
+      Text(widget.email, textAlign: TextAlign.center, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: Brand.green)),
+      const SizedBox(height: 18),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Brand.blue.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
+        child: const Row(children: [
+          Icon(Icons.devices_rounded, color: Brand.blue),
+          SizedBox(width: 12),
+          Expanded(child: Text('Open the email on any device — even your phone — and tap "Confirm your mail". '
+              'Keep this page open: it will take you to your dashboard automatically.')),
+        ]),
+      ),
+      const SizedBox(height: 20),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.4)),
+        const SizedBox(width: 12),
+        Text('Waiting for confirmation…', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 22),
+      FilledButton.icon(onPressed: checking ? null : () => check(manual: true), icon: const Icon(Icons.refresh_rounded), label: const Text("I've confirmed — continue")),
+      const SizedBox(height: 10),
+      OutlinedButton(onPressed: resending || cooldown > 0 ? null : resend,
+          child: Text(cooldown > 0 ? 'Resend email in ${cooldown}s' : 'Resend confirmation email')),
+      TextButton(onPressed: widget.onBack, child: const Text('Use a different email')),
+      const SizedBox(height: 6),
+      Text("Can't find it? Check Spam or Promotions.", textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: Colors.grey)),
+    ]);
+  }
+}

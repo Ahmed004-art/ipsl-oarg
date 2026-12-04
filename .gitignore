@@ -1,0 +1,14 @@
+# secrets — never commit
+.env*
+*.secrets
+**/.env*
+# build output & tooling
+ipsl_app/build/
+ipsl_app/.dart_tool/
+ipsl_app/build_web.log
+**/.idea/
+*.iml
+.vercel
+# course material
+*.pdf
+*.log
