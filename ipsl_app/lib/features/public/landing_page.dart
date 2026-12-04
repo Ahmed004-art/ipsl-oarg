@@ -81,7 +81,7 @@ class _Hero extends StatelessWidget {
                       ).animate().fadeIn().slideY(begin: -.3),
                       const SizedBox(height: 24),
                       Text('Protect your ideas.\nRegister online in minutes.',
-                          style: (wide ? t.displayMedium : t.displaySmall)?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.08, letterSpacing: -1.5))
+                          style: (wide ? t.displayMedium : t.displaySmall)?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.1, letterSpacing: -0.5))
                           .animate().fadeIn(delay: 100.ms, duration: 600.ms).slideY(begin: .2),
                       const SizedBox(height: 20),
                       Text('File copyrights, trademarks, patents, industrial designs, software and business names with '

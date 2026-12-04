@@ -12,3 +12,4 @@ ipsl_app/build_web.log
 # course material
 *.pdf
 *.log
+deliverables/
