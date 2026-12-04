@@ -8,6 +8,7 @@ import '../../core/repo.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../core/avatar.dart';
+import '../../core/logo.dart';
 import 'staff_dashboard.dart';
 
 final myAppsProvider = FutureProvider.autoDispose((ref) {
@@ -61,7 +62,7 @@ class DashboardPage extends ConsumerWidget {
                     ]),
                   ]),
                 ),
-                if (wide) const Icon(Icons.shield_moon_rounded, size: 120, color: Colors.white24),
+                if (wide) const Opacity(opacity: .9, child: LogoMark(size: 96)),
               ]),
             ).animate().fadeIn().slideY(begin: .08),
             if (profile != null && (profile['avatar_url'] ?? '').toString().isEmpty) ...[

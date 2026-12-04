@@ -158,7 +158,7 @@ class _ReportsPageState extends State<ReportsPage> {
                         borderData: FlBorderData(show: false),
                         titlesData: FlTitlesData(
                           topTitles: const AxisTitles(), rightTitles: const AxisTitles(),
-                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28)),
+                          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 44)),
                           bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 30, getTitlesWidget: (v, _) {
                             final k = statusMap.keys.elementAt(v.toInt());
                             return Padding(padding: const EdgeInsets.only(top: 6), child: Icon(statusInfo(k).icon, size: 16, color: statusInfo(k).color));
@@ -188,7 +188,7 @@ class _ReportsPageState extends State<ReportsPage> {
                           borderData: FlBorderData(show: false),
                           titlesData: FlTitlesData(
                             topTitles: const AxisTitles(), rightTitles: const AxisTitles(),
-                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28)),
+                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 44)),
                             bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, interval: 1, getTitlesWidget: (v, _) =>
                                 v.toInt() < monthly.length ? Text(monthly[v.toInt()]['month'].toString().substring(2), style: const TextStyle(fontSize: 11)) : const SizedBox())),
                           ),
