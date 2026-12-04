@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, OtpType;
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, OtpType, UserAttributes;
 import '../../core/avatar.dart';
 import '../../core/config.dart';
 import '../../core/providers.dart';
@@ -323,46 +323,70 @@ class ForgotPasswordPage extends StatefulWidget {
 }
 
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
-  final email = TextEditingController();
+  final email = TextEditingController(), code = TextEditingController(), pass = TextEditingController(), pass2 = TextEditingController();
   bool busy = false, sent = false;
+
+  Future<void> send() async {
+    if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(email.text.trim())) return toast(context, 'Enter a valid email', error: true);
+    setState(() => busy = true);
+    try {
+      await sb.auth.resetPasswordForEmail(email.text.trim(), redirectTo: '${AppConfig.publicWebUrl}/profile');
+      setState(() => sent = true);
+    } catch (e) {
+      if (mounted) toast(context, friendlyError(e), error: true);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> reset() async {
+    final p = pass.text;
+    if (p.length < 8 || !RegExp(r'[A-Z]').hasMatch(p) || !RegExp(r'[0-9]').hasMatch(p)) {
+      return toast(context, 'Use 8+ characters with an upper-case letter and a number', error: true);
+    }
+    if (p != pass2.text) return toast(context, 'Passwords do not match', error: true);
+    setState(() => busy = true);
+    try {
+      await sb.auth.verifyOTP(type: OtpType.recovery, email: email.text.trim(), token: code.text.replaceAll(RegExp(r'\D'), ''));
+      await sb.auth.updateUser(UserAttributes(password: p));
+      if (mounted) {
+        toast(context, 'Password changed. Welcome back!');
+        context.go('/dashboard');
+      }
+    } catch (e) {
+      if (mounted) toast(context, e is AuthException ? 'Invalid or expired code. Request a new one.' : friendlyError(e), error: true);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return _AuthLayout(
-      title: 'Reset your password',
-      subtitle: 'We\'ll email you a secure link to set a new password.',
-      form: sent
-          ? Column(children: [
-              const Icon(Icons.mark_email_read_rounded, size: 64, color: Brand.green),
-              const SizedBox(height: 12),
-              Text('If an account exists for ${email.text}, a reset link is on its way.', textAlign: TextAlign.center),
-              const SizedBox(height: 20),
-              OutlinedButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
-            ])
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(controller: email, decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded))),
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: busy
-                    ? null
-                    : () async {
-                        setState(() => busy = true);
-                        try {
-                          await sb.auth.resetPasswordForEmail(email.text.trim());
-                          setState(() => sent = true);
-                        } catch (e) {
-                          if (context.mounted) toast(context, friendlyError(e), error: true);
-                        } finally {
-                          if (mounted) setState(() => busy = false);
-                        }
-                      },
-                child: const Text('Send reset link'),
-              ),
-              TextButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
-            ]),
+      title: sent ? 'Enter your reset code' : 'Reset your password',
+      subtitle: sent ? 'We emailed a 6-digit code to ${email.text.trim()}.' : "We'll email you a secure code to set a new password.",
+      form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!sent) ...[
+          TextField(controller: email, keyboardType: TextInputType.emailAddress, onSubmitted: (_) => send(),
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded))),
+          const SizedBox(height: 18),
+          FilledButton(onPressed: busy ? null : send, child: const Text('Send reset code')),
+        ] else ...[
+          TextField(controller: code, textAlign: TextAlign.center, keyboardType: TextInputType.number, maxLength: 8,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 10),
+              decoration: const InputDecoration(counterText: '', labelText: 'Reset code', hintText: '••••••')),
+          const SizedBox(height: 12),
+          TextField(controller: pass, obscureText: true, decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_rounded))),
+          const SizedBox(height: 12),
+          TextField(controller: pass2, obscureText: true, onSubmitted: (_) => reset(),
+              decoration: const InputDecoration(labelText: 'Confirm new password', prefixIcon: Icon(Icons.lock_outline_rounded))),
+          const SizedBox(height: 18),
+          FilledButton(onPressed: busy ? null : reset, child: const Text('Set new password')),
+          TextButton(onPressed: busy ? null : send, child: const Text('Resend code')),
+        ],
+        TextButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
+      ]),
     );
   }
 }
-
 
 /// Waits for the user to confirm their email on ANY device (e.g. their phone).
 /// Polls sign-in in the background; the moment the address is confirmed this
@@ -377,7 +401,8 @@ class AwaitConfirmation extends StatefulWidget {
 
 class _AwaitConfirmationState extends State<AwaitConfirmation> {
   Timer? timer;
-  bool checking = false, resending = false;
+  final code = TextEditingController();
+  bool checking = false, resending = false, verifying = false;
   int cooldown = 0;
 
   @override
@@ -406,6 +431,21 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
       }
     } catch (_) {}
     if (mounted) setState(() => checking = false);
+  }
+
+  Future<void> verifyCode() async {
+    final c = code.text.replaceAll(RegExp(r'\D'), '');
+    if (c.length < 6) return toast(context, 'Enter the 6-digit code from the email', error: true);
+    setState(() => verifying = true);
+    try {
+      await sb.auth.verifyOTP(type: OtpType.signup, email: widget.email, token: c);
+      timer?.cancel();
+      await AvatarService.flushPending();
+      if (mounted) context.go('/dashboard');
+    } catch (e) {
+      if (mounted) toast(context, 'That code is invalid or expired. Check the latest email or resend.', error: true);
+    }
+    if (mounted) setState(() => verifying = false);
   }
 
   Future<void> resend() async {
@@ -438,6 +478,18 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
       const SizedBox(height: 22),
       Text('We sent a confirmation link to', textAlign: TextAlign.center, style: t.bodyMedium),
       Text(widget.email, textAlign: TextAlign.center, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: Brand.green)),
+      const SizedBox(height: 20),
+      TextField(
+        controller: code,
+        textAlign: TextAlign.center,
+        keyboardType: TextInputType.number,
+        maxLength: 8,
+        onSubmitted: (_) => verifyCode(),
+        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 10),
+        decoration: const InputDecoration(counterText: '', hintText: '••••••', labelText: 'Confirmation code'),
+      ),
+      const SizedBox(height: 10),
+      FilledButton.icon(onPressed: verifying ? null : verifyCode, icon: const Icon(Icons.verified_rounded), label: const Text('Verify code')),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.all(16),
@@ -445,8 +497,8 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
         child: const Row(children: [
           Icon(Icons.devices_rounded, color: Brand.blue),
           SizedBox(width: 12),
-          Expanded(child: Text('Open the email on any device — even your phone — and tap "Confirm your mail". '
-              'Keep this page open: it will take you to your dashboard automatically.')),
+          Expanded(child: Text('Type the code above, or tap "Confirm my email" in the message on any device — even your phone. '
+              'Keep this page open: it continues to your dashboard automatically.')),
         ]),
       ),
       const SizedBox(height: 20),
@@ -456,7 +508,7 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
         Text('Waiting for confirmation…', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
       ]),
       const SizedBox(height: 22),
-      FilledButton.icon(onPressed: checking ? null : () => check(manual: true), icon: const Icon(Icons.refresh_rounded), label: const Text("I've confirmed — continue")),
+      OutlinedButton.icon(onPressed: checking ? null : () => check(manual: true), icon: const Icon(Icons.refresh_rounded), label: const Text("I tapped the link — continue")),
       const SizedBox(height: 10),
       OutlinedButton(onPressed: resending || cooldown > 0 ? null : resend,
           child: Text(cooldown > 0 ? 'Resend email in ${cooldown}s' : 'Resend confirmation email')),
