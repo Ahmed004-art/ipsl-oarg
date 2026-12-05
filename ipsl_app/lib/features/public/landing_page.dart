@@ -76,6 +76,10 @@ class _NavLinkState extends State<_NavLink> {
   Widget build(BuildContext context) {
     final active = GoRouterState.of(context).uri.path == widget.path;
     final on = h || active;
+    final style = TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: FontWeight.w600, color: on ? Brand.navyBrand : Brand.muted, letterSpacing: .1);
+    // Measure the label so the indicator can grow to exactly its width.
+    final tp = TextPainter(text: TextSpan(text: widget.label, style: style), textDirection: TextDirection.ltr)..layout();
+    final w = tp.width;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => h = true),
@@ -84,29 +88,19 @@ class _NavLinkState extends State<_NavLink> {
         onTap: () => context.go(widget.path),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: IntrinsicWidth(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: SizedBox(
+            width: w,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
               const SizedBox(height: 10),
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                style: TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                    color: on ? Brand.navyBrand : Brand.muted, letterSpacing: .1),
-                child: Text(widget.label, textAlign: TextAlign.center),
-              ),
+              AnimatedDefaultTextStyle(duration: const Duration(milliseconds: 180), curve: Curves.easeOut, style: style, child: Text(widget.label, maxLines: 1)),
               const SizedBox(height: 8),
-              // Indicator grows from the centre; flag-green on hover, navy for the current page.
-              TweenAnimationBuilder<double>(
-                tween: Tween(end: on ? 1 : 0),
+              // Indicator grows from the centre: flag green on hover, navy for the current page.
+              AnimatedContainer(
                 duration: const Duration(milliseconds: 260),
                 curve: Curves.easeOutCubic,
-                builder: (_, v, _) => Align(
-                  child: FractionallySizedBox(
-                    widthFactor: v,
-                    child: Container(height: 2.5,
-                        decoration: BoxDecoration(color: active ? Brand.navyBrand : Brand.flagGreen, borderRadius: BorderRadius.circular(2))),
-                  ),
-                ),
+                height: 2.5,
+                width: on ? w : 0,
+                decoration: BoxDecoration(color: active ? Brand.navyBrand : Brand.flagGreen, borderRadius: BorderRadius.circular(2)),
               ),
             ]),
           ),
