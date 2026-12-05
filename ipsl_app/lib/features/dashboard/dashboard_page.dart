@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/domain.dart';
@@ -8,7 +7,6 @@ import '../../core/repo.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../core/avatar.dart';
-import '../../core/logo.dart';
 import 'staff_dashboard.dart';
 
 final myAppsProvider = FutureProvider.autoDispose((ref) {
@@ -35,36 +33,13 @@ class DashboardPage extends ConsumerWidget {
       child: ListView(padding: EdgeInsets.all(wide ? 32 : 16), children: [
         Constrained(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // Welcome banner
-            Container(
-              padding: EdgeInsets.all(wide ? 32 : 22),
-              decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(24)),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('$greet, $first', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    Text(role == 'applicant'
-                        ? 'Protect your next big idea. Start a new application or track your existing ones.'
-                        : 'You are signed in as ${role == 'admin' ? 'Registrar (Administrator)' : 'Examiner'}. Review the queue to process pending applications.',
-                        style: const TextStyle(color: Colors.white70, height: 1.5)),
-                    const SizedBox(height: 18),
-                    Wrap(spacing: 10, runSpacing: 10, children: [
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.greenDeep),
-                        onPressed: () => context.go(role == 'applicant' ? '/apply' : '/review'),
-                        icon: Icon(role == 'applicant' ? Icons.add_rounded : Icons.fact_check_rounded),
-                        label: Text(role == 'applicant' ? 'New application' : 'Open review queue')),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
-                        onPressed: () => context.go('/compliance'),
-                        icon: const Icon(Icons.gavel_rounded), label: const Text('Compliance Hub')),
-                    ]),
-                  ]),
-                ),
-                if (wide) const Opacity(opacity: .9, child: LogoMark(size: 96)),
-              ]),
-            ).animate().fadeIn().slideY(begin: .08),
+            PageHeader('$greet, $first',
+                eyebrow: 'Applicant account',
+                subtitle: 'Your applications, payments and certificates in one place.',
+                actions: [
+                  OutlinedButton(onPressed: () => context.go('/compliance'), child: const Text('Compliance hub')),
+                  FilledButton.icon(onPressed: () => context.go('/apply'), icon: const Icon(Icons.add, size: 18), label: const Text('New application')),
+                ]),
             if (profile != null && (profile['avatar_url'] ?? '').toString().isEmpty) ...[
               const SizedBox(height: 16),
               Card(
@@ -97,10 +72,10 @@ class DashboardPage extends ConsumerWidget {
                 final drafts = list.where((a) => a['status'] == 'draft').length;
                 final needs = list.where((a) => a['status'] == 'info_requested').toList();
                 final stats = [
-                  StatCard(label: 'Total applications', value: '${list.length}', icon: Icons.folder_rounded, color: Brand.blue),
-                  StatCard(label: 'In progress', value: '$pending', icon: Icons.hourglass_top_rounded, color: Colors.orange),
-                  StatCard(label: 'Registered', value: '$reg', icon: Icons.workspace_premium_rounded, color: Brand.green),
-                  StatCard(label: 'Drafts', value: '$drafts', icon: Icons.edit_note_rounded, color: Colors.blueGrey),
+                  StatCard(label: 'Total applications', value: '${list.length}', icon: Icons.folder_outlined, color: Brand.blue),
+                  StatCard(label: 'In progress', value: '$pending', icon: Icons.hourglass_top_outlined, color: Colors.orange),
+                  StatCard(label: 'Registered', value: '$reg', icon: Icons.workspace_premium_outlined, color: Brand.green),
+                  StatCard(label: 'Drafts', value: '$drafts', icon: Icons.edit_note_outlined, color: Colors.blueGrey),
                 ];
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   GridView.count(
@@ -117,10 +92,10 @@ class DashboardPage extends ConsumerWidget {
                       Card(
                         color: Colors.orange.withValues(alpha: .1),
                         child: ListTile(
-                          leading: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                          leading: const Icon(Icons.warning_amber_outlined, color: Colors.orange),
                           title: Text('Action required: ${a['title']}', style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: const Text('The examiner requested more information.'),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                          trailing: const Icon(Icons.chevron_right_outlined),
                           onTap: () => context.go('/applications/${a['id']}'),
                         ),
                       ),
@@ -136,7 +111,7 @@ class DashboardPage extends ConsumerWidget {
                           title: 'Recent applications',
                           trailing: TextButton(onPressed: () => context.go('/applications'), child: const Text('View all')),
                           child: list.isEmpty
-                              ? EmptyState(icon: Icons.folder_open_rounded, title: 'No applications yet',
+                              ? EmptyState(icon: Icons.folder_open_outlined, title: 'No applications yet',
                                   message: 'Your filings will appear here.',
                                   action: FilledButton(onPressed: () => context.go('/apply'), child: const Text('Start your first')))
                               : Column(children: [for (final a in list.take(5)) AppTile(a)]),
@@ -169,7 +144,7 @@ class DashboardPage extends ConsumerWidget {
                                         contentPadding: EdgeInsets.zero,
                                         leading: CircleAvatar(
                                           backgroundColor: Brand.green.withValues(alpha: .12),
-                                          child: Icon(n['is_read'] == true ? Icons.notifications_none_rounded : Icons.notifications_active_rounded, color: Brand.green, size: 20)),
+                                          child: Icon(n['is_read'] == true ? Icons.notifications_none_outlined : Icons.notifications_active_outlined, color: Brand.green, size: 20)),
                                         title: Text(n['title'], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                                         subtitle: Text(fmtDateTime(n['created_at']), style: const TextStyle(fontSize: 12)),
                                         onTap: n['link'] == null ? null : () => context.go(n['link']),
@@ -200,7 +175,7 @@ class AppTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ip = ipInfo(a['ip_type']);
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(6),
       onTap: () => a['status'] == 'draft' && basePath == null
           ? context.go('/apply?type=${a['ip_type']}&draft=${a['id']}')
           : context.go('/applications/${a['id']}'),

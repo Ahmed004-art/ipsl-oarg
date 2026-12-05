@@ -13,8 +13,8 @@ class LogoMark extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
-  static const green = Color(0xFF0E7A4F), greenDeep = Color(0xFF064E3B), blue = Color(0xFF1D6FD8),
-      navy = Color(0xFF0B1E3A), gold = Color(0xFFF2B33D), goldDeep = Color(0xFFC9962B);
+  static const green = Color(0xFF0A5C36), greenDeep = Color(0xFF073F26), blue = Color(0xFF0072C6),
+      navy = Color(0xFF0B2E4F), gold = Color(0xFF1EB53A), goldDeep = Color(0xFF0072C6);
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -28,15 +28,8 @@ class _LogoPainter extends CustomPainter {
       ..cubicTo(20, 13, 36, 10, 50, 3)
       ..close();
 
-    // soft drop shadow
-    canvas.drawPath(shield.shift(const Offset(0, 3)), Paint()
-      ..color = Colors.black.withValues(alpha: .22)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-
-    // body: green gradient
-    canvas.drawPath(shield, Paint()
-      ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [green, greenDeep])
-          .createShader(const Rect.fromLTWH(0, 0, 100, 116)));
+    // body: flat green
+    canvas.drawPath(shield, Paint()..color = green);
 
     canvas.save();
     canvas.clipPath(shield);
@@ -57,19 +50,14 @@ class _LogoPainter extends CustomPainter {
       ..lineTo(100, 116)
       ..lineTo(0, 116)
       ..close();
-    canvas.drawPath(sea, Paint()
-      ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [blue, Color(0xFF0F4FA8)])
-          .createShader(const Rect.fromLTWH(0, 80, 100, 36)));
-    // subtle sheen across the top-left
-    canvas.drawPath(Path()..moveTo(5, 14)..lineTo(50, 3)..lineTo(50, 60)..lineTo(5, 70)..close(),
-        Paint()..color = Colors.white.withValues(alpha: .06));
+    canvas.drawPath(sea, Paint()..color = blue);
     canvas.restore();
 
     // gold rim
     canvas.drawPath(shield, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.2
-      ..shader = const LinearGradient(colors: [gold, goldDeep, gold]).createShader(const Rect.fromLTWH(0, 0, 100, 116)));
+      ..color = goldDeep);
 
     // rays of light
     final ray = Paint()
@@ -92,7 +80,7 @@ class _LogoPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bulb, Paint()..color = Colors.white);
     // screw base
-    final base = Paint()..color = gold;
+    final base = Paint()..color = goldDeep;
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(42, 64, 16, 3.4), const Radius.circular(1.5)), base);
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(43, 68.5, 14, 3.4), const Radius.circular(1.5)), base);
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(46, 73, 8, 3), const Radius.circular(1.5)), base);
@@ -107,7 +95,20 @@ class _LogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Full lockup: emblem + wordmark.
+/// SLIPR emblem: the official logo artwork when present (assets/branding/slipr_mark.png),
+/// otherwise the vector emblem.
+class BrandMark extends StatelessWidget {
+  final double size;
+  const BrandMark({super.key, this.size = 40});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size, height: size,
+        child: Image.asset('assets/branding/slipr_mark.png', fit: BoxFit.contain, filterQuality: FilterQuality.high,
+            errorBuilder: (_, _, _) => Center(child: LogoMark(size: size * .86))),
+      );
+}
+
+/// Full lockup: emblem + SLIPR wordmark.
 class LogoLockup extends StatelessWidget {
   final double size;
   final bool light;
@@ -115,22 +116,25 @@ class LogoLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = light || Theme.of(context).brightness == Brightness.dark;
-    final ink = dark ? Colors.white : const Color(0xFF0B1E3A);
+    final ink = dark ? Colors.white : const Color(0xFF0F2D5C);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      LogoMark(size: size),
-      SizedBox(width: size * .28),
+      BrandMark(size: size * 1.15),
+      SizedBox(width: size * .26),
       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        RichText(
-          text: TextSpan(style: TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w900, fontSize: size * .52, color: ink, letterSpacing: -.5, height: 1), children: [
-            const TextSpan(text: 'IP'),
-            TextSpan(text: '·', style: TextStyle(color: _LogoPainter.gold, fontSize: size * .6)),
-            TextSpan(text: 'SL', style: TextStyle(color: dark ? const Color(0xFF6EE7B7) : _LogoPainter.green)),
-          ]),
-        ),
-        SizedBox(height: size * .06),
-        Text('REGISTRAR GENERAL · SIERRA LEONE',
-            style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size * .2, fontWeight: FontWeight.w700, letterSpacing: size * .035, color: ink.withValues(alpha: .6))),
+        Text('SLIPR', style: TextStyle(fontFamily: 'PlexSans', fontWeight: FontWeight.w700, fontSize: size * .56, color: ink, height: 1, letterSpacing: size * .03)),
+        SizedBox(height: size * .07),
+        Text('INTELLECTUAL PROPERTY REGISTRY', style: TextStyle(fontFamily: 'PlexSans', fontSize: size * .19, fontWeight: FontWeight.w600,
+            letterSpacing: size * .02, color: ink.withValues(alpha: .7))),
       ]),
     ]);
   }
+}
+
+/// Full official logo (with tagline) for large placements; falls back to the lockup.
+class FullLogo extends StatelessWidget {
+  final double height;
+  const FullLogo({super.key, this.height = 160});
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/branding/slipr_logo.png', height: height, fit: BoxFit.contain,
+      filterQuality: FilterQuality.high, errorBuilder: (_, _, _) => LogoLockup(size: height * .32));
 }

@@ -4,16 +4,16 @@
     <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F2B33D"/><stop offset=".5" stop-color="#C9962B"/><stop offset="1" stop-color="#F2B33D"/></linearGradient>
     <clipPath id="c"><path id="s" d="M50 3C64 10 80 13 95 14C96 60 82 93 50 113C18 93 4 60 5 14C20 13 36 10 50 3Z"/></clipPath>
   </defs>
-  <path d="M50 3C64 10 80 13 95 14C96 60 82 93 50 113C18 93 4 60 5 14C20 13 36 10 50 3Z" fill="url(#g)"/>
+  <path d="M50 3C64 10 80 13 95 14C96 60 82 93 50 113C18 93 4 60 5 14C20 13 36 10 50 3Z" fill="#0A5C36"/>
   <g clip-path="url(#c)">
     <path d="M0 80Q25 70 50 78T100 74V116H0Z" fill="#fff"/>
-    <path d="M0 88Q25 79 50 87T100 83V116H0Z" fill="#1D6FD8"/>
+    <path d="M0 88Q25 79 50 87T100 83V116H0Z" fill="#0072C6"/>
   </g>
-  <path d="M50 3C64 10 80 13 95 14C96 60 82 93 50 113C18 93 4 60 5 14C20 13 36 10 50 3Z" fill="none" stroke="url(#r)" stroke-width="3.2"/>
-  <g stroke="#F2B33D" stroke-width="3" stroke-linecap="round">
+  <path d="M50 3C64 10 80 13 95 14C96 60 82 93 50 113C18 93 4 60 5 14C20 13 36 10 50 3Z" fill="none" stroke="#0072C6" stroke-width="3.2"/>
+  <g stroke="#1EB53A" stroke-width="3" stroke-linecap="round">
     <line x1="29.2" y1="30" x2="24" y2="27"/><line x1="38" y1="21.2" x2="35" y2="16"/><line x1="50" y1="18" x2="50" y2="12"/><line x1="62" y1="21.2" x2="65" y2="16"/><line x1="70.8" y1="30" x2="76" y2="27"/>
   </g>
   <circle cx="50" cy="42" r="18" fill="#fff"/><path d="M40 54H60L57 63H43Z" fill="#fff"/>
-  <g fill="#F2B33D"><rect x="42" y="64" width="16" height="3.4" rx="1.5"/><rect x="43" y="68.5" width="14" height="3.4" rx="1.5"/><rect x="46" y="73" width="8" height="3" rx="1.5"/></g>
-  <circle cx="50" cy="39" r="5.5" fill="#0B1E3A"/><path d="M47.2 41H52.8L55 53H45Z" fill="#0B1E3A"/>
+  <g fill="#0072C6"><rect x="42" y="64" width="16" height="3.4" rx="1.5"/><rect x="43" y="68.5" width="14" height="3.4" rx="1.5"/><rect x="46" y="73" width="8" height="3" rx="1.5"/></g>
+  <circle cx="50" cy="39" r="5.5" fill="#0B2E4F"/><path d="M47.2 41H52.8L55 53H45Z" fill="#0B2E4F"/>
 </svg>

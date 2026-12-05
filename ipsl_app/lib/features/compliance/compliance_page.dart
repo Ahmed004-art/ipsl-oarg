@@ -26,15 +26,15 @@ class CompliancePage extends StatelessWidget {
                   tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(14)),
+                  indicator: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(6)),
                   labelColor: Colors.white,
                   labelStyle: const TextStyle(fontWeight: FontWeight.w800),
                   padding: const EdgeInsets.all(6),
                   tabs: const [
-                    Tab(icon: Icon(Icons.explore_rounded), text: 'Which IP do I need?'),
-                    Tab(icon: Icon(Icons.balance_rounded), text: 'Licence Advisor'),
-                    Tab(icon: Icon(Icons.public_rounded), text: 'DPG Standard Check'),
-                    Tab(icon: Icon(Icons.menu_book_rounded), text: 'Legal Guides'),
+                    Tab(icon: Icon(Icons.explore_outlined), text: 'Which IP do I need?'),
+                    Tab(icon: Icon(Icons.balance_outlined), text: 'Licence Advisor'),
+                    Tab(icon: Icon(Icons.public_outlined), text: 'DPG Standard Check'),
+                    Tab(icon: Icon(Icons.menu_book_outlined), text: 'Legal Guides'),
                   ],
                 ),
               ),
@@ -62,12 +62,12 @@ class _IpFinder extends StatefulWidget {
 class _IpFinderState extends State<_IpFinder> {
   String? pick;
   static const options = [
-    ('I wrote, composed, painted, filmed or photographed something', 'copyright', Icons.brush_rounded),
-    ('I have a brand name, logo or slogan for my products/services', 'trademark', Icons.verified_rounded),
-    ('I invented a new machine, process or technical solution', 'patent', Icons.lightbulb_rounded),
-    ('I created the unique look or shape of a product', 'industrial_design', Icons.design_services_rounded),
-    ('I built software, an app or a digital platform', 'software', Icons.code_rounded),
-    ('I want to trade under a name as a sole trader or partnership', 'business_name', Icons.storefront_rounded),
+    ('I wrote, composed, painted, filmed or photographed something', 'copyright', Icons.brush_outlined),
+    ('I have a brand name, logo or slogan for my products/services', 'trademark', Icons.verified_outlined),
+    ('I invented a new machine, process or technical solution', 'patent', Icons.lightbulb_outlined),
+    ('I created the unique look or shape of a product', 'industrial_design', Icons.design_services_outlined),
+    ('I built software, an app or a digital platform', 'software', Icons.code_outlined),
+    ('I want to trade under a name as a sole trader or partnership', 'business_name', Icons.storefront_outlined),
   ];
   @override
   Widget build(BuildContext context) {
@@ -85,7 +85,7 @@ class _IpFinderState extends State<_IpFinder> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
               leading: Icon(o.$3, color: pick == o.$2 ? Brand.green : null),
               title: Text(o.$1, style: const TextStyle(fontWeight: FontWeight.w600)),
-              trailing: Icon(pick == o.$2 ? Icons.check_circle_rounded : Icons.circle_outlined, color: pick == o.$2 ? Brand.green : Colors.grey),
+              trailing: Icon(pick == o.$2 ? Icons.check_circle_outlined : Icons.circle_outlined, color: pick == o.$2 ? Brand.green : Colors.grey),
               onTap: () => setState(() => pick = o.$2),
             ),
           ),
@@ -94,7 +94,7 @@ class _IpFinderState extends State<_IpFinder> {
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(6)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Recommended: ${ip.label}', style: t.headlineSmall?.copyWith(color: Colors.white)),
             const SizedBox(height: 8),
@@ -105,7 +105,7 @@ class _IpFinderState extends State<_IpFinder> {
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.greenDeep),
               onPressed: () => context.go('/apply?type=${ip.key}'),
-              icon: const Icon(Icons.arrow_forward_rounded), label: Text('Apply for ${ip.label}')),
+              icon: const Icon(Icons.arrow_forward_outlined), label: Text('Apply for ${ip.label}')),
           ]),
         ).animate().fadeIn().slideY(begin: .1),
       ],
@@ -212,7 +212,7 @@ class _LicenceAdvisorState extends State<_LicenceAdvisor> {
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Brand.navy, Color(0xFF13325E)]), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: Brand.navyBrand, borderRadius: BorderRadius.circular(6)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('RECOMMENDED LICENCE', style: TextStyle(color: Brand.gold, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 12)),
             const SizedBox(height: 8),
@@ -224,7 +224,7 @@ class _LicenceAdvisorState extends State<_LicenceAdvisor> {
             for (final o in r.obligations)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Row(children: [const Icon(Icons.check_rounded, color: Brand.gold, size: 18), const SizedBox(width: 8), Text(o, style: const TextStyle(color: Colors.white))]),
+                child: Row(children: [const Icon(Icons.check_outlined, color: Brand.gold, size: 18), const SizedBox(width: 8), Text(o, style: const TextStyle(color: Colors.white))]),
               ),
             const SizedBox(height: 10),
             Text(r.id == 'Proprietary' ? '✗ Not eligible as a Digital Public Good' : '✓ OSI-approved — eligible for the DPG Standard',
@@ -233,7 +233,7 @@ class _LicenceAdvisorState extends State<_LicenceAdvisor> {
             FilledButton.icon(
               style: FilledButton.styleFrom(backgroundColor: Brand.gold, foregroundColor: Brand.navy),
               onPressed: () => context.go('/apply?type=software'),
-              icon: const Icon(Icons.app_registration_rounded), label: const Text('Register my software')),
+              icon: const Icon(Icons.app_registration_outlined), label: const Text('Register my software')),
           ]),
         ).animate().fadeIn().scale(begin: const Offset(.97, .97)),
       ],
@@ -303,7 +303,7 @@ class _DpgCheckState extends State<_DpgCheck> {
         ),
       ),
       const SizedBox(height: 16),
-      TextField(controller: name, decoration: const InputDecoration(labelText: 'Project name', prefixIcon: Icon(Icons.inventory_2_rounded))),
+      TextField(controller: name, decoration: const InputDecoration(labelText: 'Project name', prefixIcon: Icon(Icons.inventory_2_outlined))),
       const SizedBox(height: 16),
       for (var i = 0; i < dpgIndicators.length; i++)
         Padding(
@@ -336,7 +336,7 @@ class _DpgCheckState extends State<_DpgCheck> {
           }
           if (mounted) setState(() => saving = false);
         },
-        icon: const Icon(Icons.save_rounded), label: const Text('Save assessment')),
+        icon: const Icon(Icons.save_outlined), label: const Text('Save assessment')),
     ]));
   }
 }

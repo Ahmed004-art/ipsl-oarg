@@ -87,7 +87,7 @@ class _SupportPageState extends ConsumerState<SupportPage> {
         if (snap.hasError) return ErrorView(snap.error!);
         if (!snap.hasData) return const LoadingView();
         if (snap.data!.isEmpty) {
-          return EmptyState(icon: Icons.support_agent_rounded, title: 'No tickets', message: staff ? 'No support requests yet.' : 'Need help? Open a ticket and an OARG officer will reply.');
+          return EmptyState(icon: Icons.support_agent_outlined, title: 'No tickets', message: staff ? 'No support requests yet.' : 'Need help? Open a ticket and an OARG officer will reply.');
         }
         const colors = {'open': Colors.orange, 'answered': Brand.green, 'closed': Colors.grey};
         return ListView(shrinkWrap: !wide, physics: wide ? null : const NeverScrollableScrollPhysics(), children: [
@@ -107,15 +107,15 @@ class _SupportPageState extends ConsumerState<SupportPage> {
       },
     );
     final thread = open == null
-        ? const Card(child: EmptyState(icon: Icons.forum_rounded, title: 'Select a ticket', message: 'Conversation appears here.'))
+        ? const Card(child: EmptyState(icon: Icons.forum_outlined, title: 'Select a ticket', message: 'Conversation appears here.'))
         : _Thread(key: ValueKey(open!['id']), ticket: open!, staff: staff, onChanged: reload);
     return Padding(
       padding: EdgeInsets.all(wide ? 32 : 16),
       child: Constrained(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader('Help Desk', subtitle: staff ? 'Respond to applicant enquiries.' : 'Ask OARG officers about your applications, payments or the law.', actions: [
-            if (!staff) FilledButton.icon(onPressed: _newTicket, icon: const Icon(Icons.add_comment_rounded), label: const Text('New ticket')),
-            OutlinedButton.icon(onPressed: () => context.go('/help'), icon: const Icon(Icons.help_center_rounded), label: const Text('FAQs')),
+            if (!staff) FilledButton.icon(onPressed: _newTicket, icon: const Icon(Icons.add_comment_outlined), label: const Text('New ticket')),
+            OutlinedButton.icon(onPressed: () => context.go('/help'), icon: const Icon(Icons.help_center_outlined), label: const Text('FAQs')),
           ]),
           Wrap(spacing: 8, children: [
             for (final f in ['all', 'open', 'answered', 'closed'])
@@ -198,7 +198,7 @@ class _ThreadState extends State<_Thread> {
                       decoration: BoxDecoration(
                         gradient: m['author_id'] == me ? Brand.heroGradient : null,
                         color: m['author_id'] == me ? null : Theme.of(context).dividerTheme.color,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(m['author_id'] == me ? 'You' : (m['author_id'] == t['user_id'] ? 'Applicant' : 'OARG Officer'),
@@ -220,7 +220,7 @@ class _ThreadState extends State<_Thread> {
             child: Row(children: [
               Expanded(child: TextField(controller: msg, onSubmitted: (_) => send(), decoration: const InputDecoration(hintText: 'Write a reply…', isDense: true))),
               const SizedBox(width: 8),
-              IconButton.filled(onPressed: send, icon: const Icon(Icons.send_rounded)),
+              IconButton.filled(onPressed: send, icon: const Icon(Icons.send_outlined)),
             ]),
           ),
       ]),
@@ -269,13 +269,13 @@ class _HelpCentrePageState extends State<HelpCentrePage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(24)),
+            decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(6)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('How can we help?', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
               const SizedBox(height: 14),
               TextField(
                 onChanged: (v) => setState(() => q = v.toLowerCase()),
-                decoration: const InputDecoration(hintText: 'Search questions…', prefixIcon: Icon(Icons.search_rounded), fillColor: Colors.white),
+                decoration: const InputDecoration(hintText: 'Search questions…', prefixIcon: Icon(Icons.search_outlined), fillColor: Colors.white),
               ),
             ]),
           ),
@@ -299,7 +299,7 @@ class _HelpCentrePageState extends State<HelpCentrePage> {
           ],
           SectionCard(
             child: Row(children: [
-              const Icon(Icons.support_agent_rounded, color: Brand.green, size: 36),
+              const Icon(Icons.support_agent_outlined, color: Brand.green, size: 36),
               const SizedBox(width: 14),
               const Expanded(child: Text('Still need help? Our officers answer help-desk tickets on working days.')),
               FilledButton(onPressed: () => context.go('/support'), child: const Text('Contact us')),

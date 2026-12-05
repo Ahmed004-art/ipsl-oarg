@@ -51,60 +51,33 @@ class _StaffDashboardState extends State<StaffDashboard> {
               final mine = d.queue.where((a) => a['examiner_id'] == sb.auth.currentUser?.id).length;
               final cards = admin
                   ? [
-                      StatCard(label: 'Applications filed', value: '${s['total_apps']}', icon: Icons.folder_rounded, color: Brand.blue),
-                      StatCard(label: 'Registered rights', value: '${s['registered']}', icon: Icons.workspace_premium_rounded, color: Brand.green),
-                      StatCard(label: 'Revenue collected', value: money(s['revenue'] ?? 0), icon: Icons.payments_rounded, color: Colors.purple),
-                      StatCard(label: 'Registered users', value: '${s['users']}', icon: Icons.people_alt_rounded, color: Colors.teal),
+                      StatCard(label: 'Applications filed', value: '${s['total_apps']}', icon: Icons.folder_outlined, color: Brand.blue),
+                      StatCard(label: 'Registered rights', value: '${s['registered']}', icon: Icons.workspace_premium_outlined, color: Brand.green),
+                      StatCard(label: 'Revenue collected', value: money(s['revenue'] ?? 0), icon: Icons.payments_outlined, color: Colors.purple),
+                      StatCard(label: 'Registered users', value: '${s['users']}', icon: Icons.people_alt_outlined, color: Colors.teal),
                     ]
                   : [
-                      StatCard(label: 'Awaiting examination', value: '${s['pending']}', icon: Icons.inbox_rounded, color: Colors.orange),
-                      StatCard(label: 'Assigned to me', value: '$mine', icon: Icons.person_pin_rounded, color: Brand.blue),
-                      StatCard(label: 'Pending oppositions', value: '${d.opps}', icon: Icons.gavel_rounded, color: Brand.danger),
-                      StatCard(label: 'Payments to verify', value: '${d.pays}', icon: Icons.receipt_long_rounded, color: Colors.purple),
+                      StatCard(label: 'Awaiting examination', value: '${s['pending']}', icon: Icons.inbox_outlined, color: Colors.orange),
+                      StatCard(label: 'Assigned to me', value: '$mine', icon: Icons.person_pin_outlined, color: Brand.blue),
+                      StatCard(label: 'Pending oppositions', value: '${d.opps}', icon: Icons.gavel_outlined, color: Brand.danger),
+                      StatCard(label: 'Payments to verify', value: '${d.pays}', icon: Icons.receipt_long_outlined, color: Colors.purple),
                     ];
               final alerts = [
-                if (d.pays > 0) (Icons.receipt_long_rounded, '${d.pays} payment(s) pending confirmation', '/payments', Colors.purple),
-                if (d.tickets > 0) (Icons.support_agent_rounded, '${d.tickets} help-desk ticket(s) awaiting reply', '/support', Colors.orange),
-                if (d.opps > 0 && !admin) (Icons.gavel_rounded, '${d.opps} opposition(s) to decide', '/review', Brand.danger),
-                if (d.expiring > 0 && admin) (Icons.event_busy_rounded, '${d.expiring} registration(s) expire within 6 months', '/reports', Colors.blueGrey),
+                if (d.pays > 0) (Icons.receipt_long_outlined, '${d.pays} payment(s) pending confirmation', '/payments', Colors.purple),
+                if (d.tickets > 0) (Icons.support_agent_outlined, '${d.tickets} help-desk ticket(s) awaiting reply', '/support', Colors.orange),
+                if (d.opps > 0 && !admin) (Icons.gavel_outlined, '${d.opps} opposition(s) to decide', '/review', Brand.danger),
+                if (d.expiring > 0 && admin) (Icons.event_busy_outlined, '${d.expiring} registration(s) expire within 6 months', '/reports', Colors.blueGrey),
               ];
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Container(
-                  padding: EdgeInsets.all(wide ? 30 : 22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Brand.navy, Color(0xFF13325E)]),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(admin ? 'REGISTRAR GENERAL · ADMINISTRATION' : 'EXAMINATION DIVISION',
-                            style: const TextStyle(color: Brand.gold, fontWeight: FontWeight.w800, letterSpacing: 1.5, fontSize: 12)),
-                        const SizedBox(height: 8),
-                        Text('Welcome, ${widget.name}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white)),
-                        const SizedBox(height: 6),
-                        Text(admin
-                            ? 'Oversee users, fees, revenue, compliance and the integrity of the register.'
-                            : 'Examine applications, decide oppositions and grant registrations.',
-                            style: const TextStyle(color: Colors.white70)),
-                        const SizedBox(height: 16),
-                        Wrap(spacing: 10, runSpacing: 10, children: [
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(backgroundColor: Brand.gold, foregroundColor: Brand.navy),
-                            onPressed: () => context.go(admin ? '/admin' : '/review'),
-                            icon: Icon(admin ? Icons.manage_accounts_rounded : Icons.fact_check_rounded),
-                            label: Text(admin ? 'Manage users & fees' : 'Open examination queue')),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38)),
-                            onPressed: () => context.go(admin ? '/reports' : '/gazette'),
-                            icon: Icon(admin ? Icons.insights_rounded : Icons.newspaper_rounded),
-                            label: Text(admin ? 'Reports' : 'IP Gazette')),
-                        ]),
-                      ]),
-                    ),
-                    if (wide) Icon(admin ? Icons.account_balance_rounded : Icons.manage_search_rounded, size: 110, color: Colors.white12),
-                  ]),
-                ).animate().fadeIn().slideY(begin: .06),
+                PageHeader('Welcome, ${widget.name}',
+                    eyebrow: admin ? 'Registrar General · Administration' : 'Examination Division',
+                    subtitle: admin
+                        ? 'Oversee users, fees, revenue and the integrity of the register.'
+                        : 'Examine applications, decide oppositions and grant registrations.',
+                    actions: [
+                      OutlinedButton(onPressed: () => context.go(admin ? '/reports' : '/gazette'), child: Text(admin ? 'Reports' : 'IP Gazette')),
+                      FilledButton(onPressed: () => context.go(admin ? '/admin' : '/review'), child: Text(admin ? 'Manage users & fees' : 'Open examination queue')),
+                    ]),
                 const SizedBox(height: 22),
                 GridView.count(
                   shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
@@ -120,7 +93,7 @@ class _StaffDashboardState extends State<StaffDashboard> {
                       child: ListTile(
                         leading: Icon(a.$1, color: a.$4),
                         title: Text(a.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const Icon(Icons.chevron_right_outlined),
                         onTap: () => context.go(a.$3),
                       ),
                     ),

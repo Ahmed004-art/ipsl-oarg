@@ -17,7 +17,7 @@ Future<Map<String, dynamic>?> showPaymentSheet(BuildContext context, {required S
     context: context,
     barrierDismissible: false,
     builder: (_) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: _PaySheet(appId: appId, amount: amount, title: title, purpose: purpose)),
     ),
   );
@@ -147,7 +147,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               const SizedBox(height: 20),
             ]),
           2 => Column(key: const ValueKey(2), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Icon(Icons.phonelink_ring_rounded, size: 64, color: Brand.blue).animate(onPlay: (c) => c.repeat()).shake(hz: 2, duration: 1200.ms),
+              const Icon(Icons.phonelink_ring_outlined, size: 64, color: Brand.blue),
               const SizedBox(height: 14),
               Text('Complete payment on Monime', style: t.titleLarge, textAlign: TextAlign.center),
               const SizedBox(height: 8),
@@ -158,9 +158,9 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                decoration: BoxDecoration(color: (left.inMinutes < 5 ? Colors.orange : Brand.green).withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: (left.inMinutes < 5 ? Colors.orange : Brand.green).withValues(alpha: .1), borderRadius: BorderRadius.circular(6)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(Icons.timer_rounded, size: 18, color: left.inMinutes < 5 ? Colors.orange : Brand.green),
+                  Icon(Icons.timer_outlined, size: 18, color: left.inMinutes < 5 ? Colors.orange : Brand.green),
                   const SizedBox(width: 8),
                   Text('Payment link expires in $_left', style: TextStyle(fontWeight: FontWeight.w800, color: left.inMinutes < 5 ? Colors.orange : Brand.green)),
                 ]),
@@ -169,13 +169,13 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               const LinearProgressIndicator(),
               const SizedBox(height: 18),
               OutlinedButton.icon(onPressed: _open,
-                  icon: const Icon(Icons.open_in_new_rounded), label: const Text('Re-open payment page')),
+                  icon: const Icon(Icons.open_in_new_outlined), label: const Text('Re-open payment page')),
               const SizedBox(height: 8),
               FilledButton(onPressed: () => check(), child: const Text("I've paid — check status")),
               TextButton(onPressed: () => Navigator.pop(context, _result), child: const Text('Close (keeps checking in background)')),
             ]),
           3 => Column(key: const ValueKey(3), mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.check_circle_rounded, color: Brand.green, size: 80).animate().scale(curve: Curves.elasticOut, duration: 800.ms),
+              const Icon(Icons.check_circle_outlined, color: Brand.green, size: 80),
               const SizedBox(height: 12),
               Text('Payment confirmed', style: t.headlineSmall),
               const SizedBox(height: 8),
@@ -184,7 +184,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, _result), child: const Text('Continue'))),
             ]),
           4 => Column(key: const ValueKey(4), mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.error_rounded, color: Brand.danger, size: 64),
+              const Icon(Icons.error_outlined, color: Brand.danger, size: 64),
               const SizedBox(height: 12),
               Text('Payment not completed', style: t.titleLarge),
               const SizedBox(height: 4),
@@ -205,7 +205,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(6)),
                 child: Row(children: [
                   const Text('Official fee', style: TextStyle(color: Colors.white70)),
                   const Spacer(),
@@ -221,7 +221,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               ]),
               const SizedBox(height: 14),
               const Row(children: [
-                Icon(Icons.lock_rounded, size: 16, color: Brand.green),
+                Icon(Icons.lock_outlined, size: 16, color: Brand.green),
                 SizedBox(width: 6),
                 Expanded(child: Text('Secured by Monime. Your payment details are never stored by OARG.', style: TextStyle(fontSize: 12))),
               ]),
@@ -229,7 +229,7 @@ class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
               Row(children: [
                 TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
                 const Spacer(),
-                FilledButton.icon(onPressed: start, icon: const Icon(Icons.payments_rounded), label: const Text('Pay with Monime')),
+                FilledButton.icon(onPressed: start, icon: const Icon(Icons.payments_outlined), label: const Text('Pay with Monime')),
               ]),
             ]),
         },
@@ -245,7 +245,7 @@ class _Method extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: .3))),
+        decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(6), border: Border.all(color: color.withValues(alpha: .3))),
         child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
       );
 }

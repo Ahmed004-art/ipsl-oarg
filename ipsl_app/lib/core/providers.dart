@@ -45,8 +45,8 @@ void toast(BuildContext context, String msg, {bool error = false}) {
     ..showSnackBar(SnackBar(
       content: Text(msg),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: error ? const Color(0xFFDC3545) : const Color(0xFF0B1E3A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      backgroundColor: error ? const Color(0xFFB42318) : const Color(0xFF0F2D5C),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       width: 420,
     ));
 }

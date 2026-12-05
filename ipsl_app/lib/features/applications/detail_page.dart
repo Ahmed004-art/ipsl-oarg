@@ -73,7 +73,7 @@ class ApplicationDetailPage extends ConsumerWidget {
               TextButton.icon(
                 style: TextButton.styleFrom(alignment: Alignment.centerLeft),
                 onPressed: () => context.go(staff && !mine ? '/review' : '/applications'),
-                icon: const Icon(Icons.arrow_back_rounded), label: const Text('Back')),
+                icon: const Icon(Icons.arrow_back_outlined), label: const Text('Back')),
               const SizedBox(height: 8),
               _Header(a),
               const SizedBox(height: 20),
@@ -197,13 +197,13 @@ class _DocumentsCard extends StatelessWidget {
               for (final d in docs)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon((d['mime_type'] ?? '').toString().contains('pdf') ? Icons.picture_as_pdf_rounded
-                      : (d['mime_type'] ?? '').toString().contains('image') ? Icons.image_rounded : Icons.insert_drive_file_rounded, color: Brand.blue),
+                  leading: Icon((d['mime_type'] ?? '').toString().contains('pdf') ? Icons.picture_as_pdf_outlined
+                      : (d['mime_type'] ?? '').toString().contains('image') ? Icons.image_outlined : Icons.insert_drive_file_outlined, color: Brand.blue),
                   title: Text(d['file_name'], style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${d['doc_type']} • ${((d['size_bytes'] ?? 0) / 1024).toStringAsFixed(0)} KB • ${fmtDate(d['uploaded_at'])}'),
                   trailing: IconButton(
                     tooltip: 'Open (secure link, expires in 5 min)',
-                    icon: const Icon(Icons.open_in_new_rounded),
+                    icon: const Icon(Icons.open_in_new_outlined),
                     onPressed: () async {
                       try {
                         final url = await Repo.signedUrl(d['storage_path']);
@@ -245,7 +245,7 @@ class _PaymentsCard extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(backgroundColor: (colors[p['status']] ?? Colors.grey).withValues(alpha: .15),
-                      child: Icon(Icons.receipt_rounded, color: colors[p['status']])),
+                      child: Icon(Icons.receipt_outlined, color: colors[p['status']])),
                   title: Text('${money(p['amount_sle'])} • ${p['purpose'] == 'renewal' ? 'Renewal' : 'Filing'} • ${p['method'].toString().replaceAll('_', ' ')}', style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${p['transaction_ref']} • ${fmtDateTime(p['paid_at'])}'
                       '${p['status'] == 'pending' && p['expires_at'] != null ? ' • link expires ${fmtDateTime(p['expires_at'])}' : ''}'
@@ -255,7 +255,7 @@ class _PaymentsCard extends StatelessWidget {
                           Chip(label: Text(p['status'], style: TextStyle(color: colors[p['status']], fontWeight: FontWeight.w700)),
                               backgroundColor: (colors[p['status']] ?? Colors.grey).withValues(alpha: .1), side: BorderSide.none),
                           if (p['status'] == 'verified')
-                            IconButton(tooltip: 'Download receipt', icon: const Icon(Icons.receipt_long_rounded, color: Brand.green),
+                            IconButton(tooltip: 'Download receipt', icon: const Icon(Icons.receipt_long_outlined, color: Brand.green),
                                 onPressed: () => downloadReceipt(Map<String, dynamic>.from(p), a)),
                         ]),
                 ),
@@ -282,11 +282,11 @@ class _RemarksCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: (n['is_internal'] ? Colors.purple : Brand.blue).withValues(alpha: .06),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(n['is_internal'] ? Icons.lock_rounded : Icons.chat_bubble_rounded, size: 14, color: n['is_internal'] ? Colors.purple : Brand.blue),
+                Icon(n['is_internal'] ? Icons.lock_outlined : Icons.chat_bubble_outlined, size: 14, color: n['is_internal'] ? Colors.purple : Brand.blue),
                 const SizedBox(width: 6),
                 Text(n['is_internal'] ? 'Internal note' : 'Message to applicant', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 const Spacer(),
@@ -351,9 +351,9 @@ class _CertificateCardState extends State<_CertificateCard> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(gradient: Brand.heroGradient, borderRadius: BorderRadius.circular(6)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.workspace_premium_rounded, color: Brand.gold, size: 40),
+        const Icon(Icons.workspace_premium_outlined, color: Brand.gold, size: 40),
         const SizedBox(height: 10),
         const Text('Registration granted', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
         const SizedBox(height: 4),
@@ -367,14 +367,14 @@ class _CertificateCardState extends State<_CertificateCard> {
               try { await downloadCertificate(widget.a); } catch (e) { if (context.mounted) toast(context, friendlyError(e), error: true); }
               if (mounted) setState(() => busy = false);
             },
-            icon: const Icon(Icons.download_rounded), label: const Text('Download certificate')),
+            icon: const Icon(Icons.download_outlined), label: const Text('Download certificate')),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
             onPressed: () => previewCertificate(widget.a),
-            icon: const Icon(Icons.print_rounded), label: const Text('Print')),
+            icon: const Icon(Icons.print_outlined), label: const Text('Print')),
         ]),
       ]),
-    ).animate().fadeIn().shimmer(delay: 400.ms, duration: 1200.ms, color: Colors.white24);
+    );
   }
 }
 
@@ -394,12 +394,12 @@ class _ResubmitCardState extends State<_ResubmitCard> {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Row(children: [Icon(Icons.info_rounded, color: Colors.orange), SizedBox(width: 8), Text('Action required', style: TextStyle(fontWeight: FontWeight.w800))]),
+          const Row(children: [Icon(Icons.info_outlined, color: Colors.orange), SizedBox(width: 8), Text('Action required', style: TextStyle(fontWeight: FontWeight.w800))]),
           const SizedBox(height: 8),
           const Text('Read the examiner\'s remarks, update your application or upload documents, then resubmit.'),
           const SizedBox(height: 14),
           OutlinedButton.icon(onPressed: () => context.go('/apply?type=${widget.a['ip_type']}&draft=${widget.a['id']}'),
-              icon: const Icon(Icons.edit_rounded), label: const Text('Edit application')),
+              icon: const Icon(Icons.edit_outlined), label: const Text('Edit application')),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () async {
@@ -411,7 +411,7 @@ class _ResubmitCardState extends State<_ResubmitCard> {
                 if (context.mounted) toast(context, friendlyError(e), error: true);
               }
             },
-            icon: const Icon(Icons.send_rounded), label: const Text('Resubmit')),
+            icon: const Icon(Icons.send_outlined), label: const Text('Resubmit')),
         ]),
       ),
     );
@@ -451,12 +451,12 @@ class _ExaminerPanelState extends State<_ExaminerPanel> {
     final paid = (widget.a['payments'] as List).any((p) => p['status'] == 'verified');
     final openOpp = (widget.a['oppositions'] as List? ?? []).any((o) => o['status'] == 'pending');
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Brand.blue, width: 1.5)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: const BorderSide(color: Brand.blue, width: 1.5)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Row(children: [
-            Icon(Icons.fact_check_rounded, color: Brand.blue),
+            Icon(Icons.fact_check_outlined, color: Brand.blue),
             SizedBox(width: 8),
             Text('Examination actions', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           ]),
@@ -465,14 +465,14 @@ class _ExaminerPanelState extends State<_ExaminerPanel> {
             Container(
               padding: const EdgeInsets.all(10),
               margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(color: Colors.orange.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: Colors.orange.withValues(alpha: .1), borderRadius: BorderRadius.circular(6)),
               child: const Text('⚠ No verified payment yet — verify the fee before granting.', style: TextStyle(fontSize: 13)),
             ),
           if (openOpp)
             Container(
               padding: const EdgeInsets.all(10),
               margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(color: Brand.danger.withValues(alpha: .08), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: Brand.danger.withValues(alpha: .08), borderRadius: BorderRadius.circular(6)),
               child: const Text('⚖ A pending opposition must be decided before registration can be granted.', style: TextStyle(fontSize: 13)),
             ),
           TextField(controller: note, maxLines: 3, decoration: const InputDecoration(hintText: 'Remark / reason (sent to applicant)…')),
@@ -480,26 +480,26 @@ class _ExaminerPanelState extends State<_ExaminerPanel> {
           if (busy) const LinearProgressIndicator(),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (s == 'submitted')
-              FilledButton.icon(onPressed: busy ? null : () => act('under_examination'), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Start examination')),
+              FilledButton.icon(onPressed: busy ? null : () => act('under_examination'), icon: const Icon(Icons.play_arrow_outlined), label: const Text('Start examination')),
             if (s == 'under_examination' || s == 'submitted')
-              OutlinedButton.icon(onPressed: busy ? null : () => act('info_requested', requireNote: true), icon: const Icon(Icons.help_rounded), label: const Text('Request info')),
+              OutlinedButton.icon(onPressed: busy ? null : () => act('info_requested', requireNote: true), icon: const Icon(Icons.help_outlined), label: const Text('Request info')),
             if (s == 'under_examination')
-              FilledButton.tonalIcon(onPressed: busy ? null : () => act('published'), icon: const Icon(Icons.campaign_rounded), label: const Text('Publish')),
+              FilledButton.tonalIcon(onPressed: busy ? null : () => act('published'), icon: const Icon(Icons.campaign_outlined), label: const Text('Publish')),
             if (s == 'under_examination' || s == 'published')
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: Brand.green),
                 onPressed: busy || !paid || openOpp ? null : () => act('registered'),
-                icon: const Icon(Icons.verified_rounded), label: const Text('Grant registration')),
+                icon: const Icon(Icons.verified_outlined), label: const Text('Grant registration')),
             if (!['registered', 'rejected', 'draft'].contains(s))
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: Brand.danger),
-                onPressed: busy ? null : () => act('rejected', requireNote: true), icon: const Icon(Icons.block_rounded), label: const Text('Reject')),
+                onPressed: busy ? null : () => act('rejected', requireNote: true), icon: const Icon(Icons.block_outlined), label: const Text('Reject')),
             TextButton.icon(onPressed: busy ? null : () async {
               if (note.text.trim().isEmpty) return;
               await sb.from('examiner_notes').insert({'application_id': widget.a['id'], 'author_id': sb.auth.currentUser!.id, 'note': note.text.trim(), 'is_internal': true});
               note.clear();
               widget.onChanged();
-            }, icon: const Icon(Icons.lock_rounded, size: 18), label: const Text('Internal note')),
+            }, icon: const Icon(Icons.lock_outlined, size: 18), label: const Text('Internal note')),
           ]),
         ]),
       ),
@@ -523,7 +523,7 @@ class _RenewalCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Icon(Icons.autorenew_rounded, color: urgent ? Colors.orange : Brand.green),
+            Icon(Icons.autorenew_outlined, color: urgent ? Colors.orange : Brand.green),
             const SizedBox(width: 8),
             const Text('Renewal', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
           ]),
@@ -538,7 +538,7 @@ class _RenewalCard extends StatelessWidget {
               await showPaymentSheet(context, appId: a['id'], amount: fee, title: a['title'], purpose: 'renewal');
               onChanged();
             },
-            icon: const Icon(Icons.payments_rounded), label: const Text('Renew with Monime')),
+            icon: const Icon(Icons.payments_outlined), label: const Text('Renew with Monime')),
         ]),
       ),
     );
@@ -583,7 +583,7 @@ class _OppositionsCard extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: (colors[o['status']] ?? Colors.grey).withValues(alpha: .4))),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: (colors[o['status']] ?? Colors.grey).withValues(alpha: .4))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text('${o['grounds']}', style: const TextStyle(fontWeight: FontWeight.w800))),
