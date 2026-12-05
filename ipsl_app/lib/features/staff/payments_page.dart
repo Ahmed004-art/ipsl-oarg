@@ -21,25 +21,15 @@ class _PaymentsPageState extends State<PaymentsPage> {
     return List<Map<String, dynamic>>.from(await q.order('paid_at', ascending: false));
   }
 
-  Future<void> _set(Map p, String s) async {
-    try {
-      await sb.from('payments').update({'status': s, 'verified_by': sb.auth.currentUser!.id}).eq('id', p['id']);
-      if (mounted) toast(context, 'Payment ${p['transaction_ref']} marked $s');
-      setState(() => future = _load());
-    } catch (e) {
-      if (mounted) toast(context, friendlyError(e), error: true);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
     return ListView(padding: EdgeInsets.all(wide ? 32 : 16), children: [
       Constrained(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const PageHeader('Payment Verification', subtitle: 'Reconcile mobile money and bank payments against applications.'),
+          const PageHeader('Payments', subtitle: 'All payments are settled automatically by Monime — confirmed, cancelled or expired. No manual verification.'),
           Wrap(spacing: 8, children: [
-            for (final s in ['pending', 'verified', 'failed', 'all'])
+            for (final s in ['pending', 'verified', 'expired', 'cancelled', 'failed', 'all'])
               ChoiceChip(label: Text(s[0].toUpperCase() + s.substring(1)), selected: status == s,
                   onSelected: (_) => setState(() { status = s; future = _load(); })),
           ]),
@@ -68,12 +58,8 @@ class _PaymentsPageState extends State<PaymentsPage> {
                             '${p['applications']?['title']} (${p['applications']?['reference_no'] ?? 'draft'}) • ${fmtDateTime(p['paid_at'])}'),
                         isThreeLine: true,
                         onTap: () => context.go('/applications/${p['applications']['id']}'),
-                        trailing: p['status'] == 'pending'
-                            ? Wrap(spacing: 6, children: [
-                                FilledButton.tonal(onPressed: () => _set(p, 'verified'), child: const Text('Verify')),
-                                IconButton(tooltip: 'Reject', onPressed: () => _set(p, 'failed'), icon: const Icon(Icons.close_rounded, color: Brand.danger)),
-                              ])
-                            : Text(p['status'], style: TextStyle(fontWeight: FontWeight.w800, color: p['status'] == 'verified' ? Brand.green : Brand.danger)),
+                        trailing: Text(p['status'] == 'pending' ? 'awaiting payment' : p['status'], style: TextStyle(fontWeight: FontWeight.w800,
+                            color: {'verified': Brand.green, 'pending': Colors.orange, 'expired': Colors.blueGrey, 'cancelled': Colors.grey}[p['status']] ?? Brand.danger)),
                       ),
                     ),
                   ),

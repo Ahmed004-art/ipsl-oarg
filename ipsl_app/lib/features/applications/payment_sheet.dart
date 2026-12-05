@@ -31,16 +31,46 @@ class _PaySheet extends StatefulWidget {
   State<_PaySheet> createState() => _PaySheetState();
 }
 
-class _PaySheetState extends State<_PaySheet> {
-  int stage = 0; // 0 intro, 1 creating, 2 waiting, 3 done, 4 failed
+class _PaySheetState extends State<_PaySheet> with WidgetsBindingObserver {
+  int stage = 0; // 0 intro, 1 creating, 2 waiting, 3 done, 4 not completed
   Map<String, dynamic>? session;
-  Timer? poll;
+  Timer? poll, tick;
   String? error;
+  Duration left = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     poll?.cancel();
+    tick?.cancel();
     super.dispose();
+  }
+
+  /// On mobile the user leaves the app for the Monime page / mobile-money prompt;
+  /// check the result the moment they come back.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && stage == 2) check(quiet: true);
+  }
+
+  void _startCountdown() {
+    final exp = DateTime.tryParse('${session?['expires_at']}');
+    tick?.cancel();
+    if (exp == null) return;
+    void upd() {
+      final d = exp.difference(DateTime.now());
+      if (!mounted) return;
+      setState(() => left = d.isNegative ? Duration.zero : d);
+      if (d.isNegative) check(quiet: true);
+    }
+    upd();
+    tick = Timer.periodic(const Duration(seconds: 1), (_) => upd());
   }
 
   Future<void> start() async {
@@ -53,32 +83,47 @@ class _PaySheetState extends State<_PaySheet> {
       });
       session = Map<String, dynamic>.from(res.data as Map);
       if (session!['checkout_url'] == null) throw Exception(session!['error'] ?? 'Could not start checkout');
-      await launchUrl(Uri.parse(session!['checkout_url']), mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
-          webOnlyWindowName: '_blank');
+      await _open();
       setState(() => stage = 2);
-      poll = Timer.periodic(const Duration(seconds: 4), (_) => check(quiet: true));
+      _startCountdown();
+      poll?.cancel();
+      poll = Timer.periodic(const Duration(seconds: 5), (_) => check(quiet: true));
+      if (session!['reused'] == true && mounted) toast(context, 'Your existing payment link is still valid — reopened it.');
     } catch (e) {
-      setState(() { stage = 4; error = e is FunctionException ? '${(e.details as Map?)?['error'] ?? e.reasonPhrase}' : friendlyError(e); });
+      final msg = e is FunctionException ? '${(e.details as Map?)?['error'] ?? e.reasonPhrase}' : friendlyError(e);
+      if (e is FunctionException && (e.details as Map?)?['status'] == 'verified') {
+        setState(() => stage = 3);
+        return;
+      }
+      setState(() { stage = 4; error = msg; });
     }
   }
 
+  Future<void> _open() => launchUrl(Uri.parse(session!['checkout_url']),
+      mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication, webOnlyWindowName: '_blank');
+
   Future<void> check({bool quiet = false}) async {
+    if (session == null) return;
     try {
       final res = await sb.functions.invoke('monime-checkout', body: {'action': 'status', 'payment_id': session!['payment_id']});
-      final s = (res.data as Map)['status'];
+      final m = Map<String, dynamic>.from(res.data as Map);
+      final s = m['status'];
+      if (!mounted) return;
       if (s == 'verified') {
-        poll?.cancel();
+        poll?.cancel(); tick?.cancel();
         setState(() => stage = 3);
-      } else if (s == 'failed') {
-        poll?.cancel();
-        setState(() { stage = 4; error = 'The payment was cancelled or expired.'; });
-      } else if (!quiet && mounted) {
-        toast(context, 'Payment not completed yet. Finish it on the Monime page.');
+      } else if (s == 'expired' || s == 'cancelled' || s == 'failed') {
+        poll?.cancel(); tick?.cancel();
+        setState(() { stage = 4; error = '${m['reason'] ?? 'The payment was not completed.'} No money was taken.'; });
+      } else if (!quiet) {
+        toast(context, 'Not paid yet — complete the payment on the Monime page.');
       }
     } catch (e) {
       if (!quiet && mounted) toast(context, friendlyError(e), error: true);
     }
   }
+
+  String get _left => '${left.inMinutes.toString().padLeft(2, '0')}:${(left.inSeconds % 60).toString().padLeft(2, '0')}';
 
   Map<String, dynamic> get _result => {
         'id': session?['payment_id'],
@@ -106,12 +151,24 @@ class _PaySheetState extends State<_PaySheet> {
               const SizedBox(height: 14),
               Text('Complete payment on Monime', style: t.titleLarge, textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              Text('A secure Monime page opened in a new tab. Pay with Orange Money, Afrimoney or card — this window updates automatically.',
+              Text(kIsWeb
+                      ? 'A secure Monime page opened in a new tab. Pay with Orange Money, Afrimoney or card — this window updates automatically.'
+                      : 'Complete the payment on the Monime page, then come back to the app — it confirms automatically.',
                   textAlign: TextAlign.center, style: t.bodyMedium),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                decoration: BoxDecoration(color: (left.inMinutes < 5 ? Colors.orange : Brand.green).withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.timer_rounded, size: 18, color: left.inMinutes < 5 ? Colors.orange : Brand.green),
+                  const SizedBox(width: 8),
+                  Text('Payment link expires in $_left', style: TextStyle(fontWeight: FontWeight.w800, color: left.inMinutes < 5 ? Colors.orange : Brand.green)),
+                ]),
+              ),
+              const SizedBox(height: 14),
               const LinearProgressIndicator(),
               const SizedBox(height: 18),
-              OutlinedButton.icon(onPressed: () => launchUrl(Uri.parse(session!['checkout_url']), webOnlyWindowName: '_blank'),
+              OutlinedButton.icon(onPressed: _open,
                   icon: const Icon(Icons.open_in_new_rounded), label: const Text('Re-open payment page')),
               const SizedBox(height: 8),
               FilledButton(onPressed: () => check(), child: const Text("I've paid — check status")),
@@ -122,7 +179,7 @@ class _PaySheetState extends State<_PaySheet> {
               const SizedBox(height: 12),
               Text('Payment confirmed', style: t.headlineSmall),
               const SizedBox(height: 8),
-              Text('${money(session!['amount'])} received via Monime.', textAlign: TextAlign.center),
+              Text('${money(session?['amount'] ?? widget.amount)} received via Monime. Confirmed automatically — a receipt is now available.', textAlign: TextAlign.center),
               const SizedBox(height: 20),
               SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, _result), child: const Text('Continue'))),
             ]),
@@ -130,13 +187,15 @@ class _PaySheetState extends State<_PaySheet> {
               const Icon(Icons.error_rounded, color: Brand.danger, size: 64),
               const SizedBox(height: 12),
               Text('Payment not completed', style: t.titleLarge),
+              const SizedBox(height: 4),
+              const Text('You can safely start a new payment.', style: TextStyle(color: Colors.grey)),
               const SizedBox(height: 8),
               Text(error ?? '', textAlign: TextAlign.center),
               const SizedBox(height: 20),
               Row(children: [
                 TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
                 const Spacer(),
-                FilledButton(onPressed: start, child: const Text('Try again')),
+                FilledButton(onPressed: start, child: const Text('Start new payment')),
               ]),
             ]),
           _ => Column(key: const ValueKey(0), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [

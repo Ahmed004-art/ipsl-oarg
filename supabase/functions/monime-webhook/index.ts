@@ -33,9 +33,10 @@ Deno.serve(async (req) => {
   const name: string = evt.event?.name ?? "";
   const sessionId: string | undefined = evt.data?.id ?? evt.object?.id;
   if (name.startsWith("checkout_session.") && sessionId) {
-    const status = name === "checkout_session.completed" ? "verified" : "failed"; // cancelled / expired
+    const status = name === "checkout_session.completed" ? "verified" : name === "checkout_session.cancelled" ? "cancelled" : "expired";
+    const reason = status === "cancelled" ? "The payment was cancelled on the Monime page." : status === "expired" ? "The payment link expired before payment was completed." : null;
     await admin.from("payments")
-      .update({ status, completed_at: new Date().toISOString() })
+      .update({ status, completed_at: new Date().toISOString(), failure_reason: reason })
       .eq("provider_session_id", sessionId).eq("status", "pending");
   }
   return new Response("ok", { status: 200 });

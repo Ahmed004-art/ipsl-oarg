@@ -227,10 +227,10 @@ class _PaymentsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pays = (a['payments'] as List? ?? []);
-    final colors = {'pending': Colors.orange, 'verified': Brand.green, 'failed': Brand.danger, 'refunded': Colors.blueGrey};
+    final colors = {'pending': Colors.orange, 'verified': Brand.green, 'failed': Brand.danger, 'expired': Colors.blueGrey, 'cancelled': Colors.grey, 'refunded': Colors.blueGrey};
     return SectionCard(
       title: 'Payments',
-      trailing: mine && pays.where((p) => p['status'] != 'failed').isEmpty && a['status'] != 'draft'
+      trailing: mine && !pays.any((p) => p['status'] == 'verified' && p['purpose'] != 'renewal') && a['status'] != 'draft'
           ? FilledButton.tonal(
               onPressed: () async {
                 final fee = await Repo.feeFor(a['ip_type'], classes: ((Repo.detailOf(a)?['nice_classes'] ?? [1]) as List).length);
@@ -247,19 +247,11 @@ class _PaymentsCard extends StatelessWidget {
                   leading: CircleAvatar(backgroundColor: (colors[p['status']] ?? Colors.grey).withValues(alpha: .15),
                       child: Icon(Icons.receipt_rounded, color: colors[p['status']])),
                   title: Text('${money(p['amount_sle'])} • ${p['purpose'] == 'renewal' ? 'Renewal' : 'Filing'} • ${p['method'].toString().replaceAll('_', ' ')}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${p['transaction_ref']} • ${fmtDateTime(p['paid_at'])}'),
-                  trailing: staff && p['status'] == 'pending'
-                      ? Wrap(spacing: 4, children: [
-                          IconButton(tooltip: 'Verify', icon: const Icon(Icons.check_circle_rounded, color: Brand.green), onPressed: () async {
-                            await sb.from('payments').update({'status': 'verified', 'verified_by': sb.auth.currentUser!.id}).eq('id', p['id']);
-                            onChanged();
-                          }),
-                          IconButton(tooltip: 'Mark failed', icon: const Icon(Icons.cancel_rounded, color: Brand.danger), onPressed: () async {
-                            await sb.from('payments').update({'status': 'failed', 'verified_by': sb.auth.currentUser!.id}).eq('id', p['id']);
-                            onChanged();
-                          }),
-                        ])
-                      : Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
+                  subtitle: Text('${p['transaction_ref']} • ${fmtDateTime(p['paid_at'])}'
+                      '${p['status'] == 'pending' && p['expires_at'] != null ? ' • link expires ${fmtDateTime(p['expires_at'])}' : ''}'
+                      '${(p['failure_reason'] ?? '').toString().isNotEmpty ? '\n${p['failure_reason']}' : ''}'
+                      '${p['status'] == 'verified' ? '\nConfirmed automatically by Monime' : ''}'),
+                  trailing: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
                           Chip(label: Text(p['status'], style: TextStyle(color: colors[p['status']], fontWeight: FontWeight.w700)),
                               backgroundColor: (colors[p['status']] ?? Colors.grey).withValues(alpha: .1), side: BorderSide.none),
                           if (p['status'] == 'verified')

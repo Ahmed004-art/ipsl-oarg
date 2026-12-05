@@ -14,6 +14,9 @@ class PendingAvatar {
 }
 
 class AvatarService {
+  /// Photos uploaded in this session, shown instantly instead of re-downloading.
+  static final recent = <String, Uint8List>{};
+
   static const _types = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp'};
 
   /// Opens the picker; returns bytes + extension or null.
@@ -33,6 +36,7 @@ class AvatarService {
     final path = '$uid/avatar_${DateTime.now().millisecondsSinceEpoch}.$ext';
     await sb.storage.from('avatars').uploadBinary(path, bytes, fileOptions: FileOptions(contentType: _types[ext], upsert: true));
     final url = sb.storage.from('avatars').getPublicUrl(path);
+    recent[url] = bytes;
     await sb.from('profiles').update({'avatar_url': url}).eq('id', uid);
     return url;
   }
@@ -68,6 +72,8 @@ class UserAvatar extends StatelessWidget {
     ImageProvider? img;
     if (bytes != null) {
       img = MemoryImage(bytes!);
+    } else if (url != null && AvatarService.recent.containsKey(url)) {
+      img = MemoryImage(AvatarService.recent[url]!);
     } else if (url != null && url!.isNotEmpty) {
       img = NetworkImage(url!);
     }
