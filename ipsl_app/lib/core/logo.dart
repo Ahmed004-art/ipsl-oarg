@@ -116,9 +116,11 @@ class LogoLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = light || Theme.of(context).brightness == Brightness.dark;
-    final ink = dark ? Colors.white : const Color(0xFF0F2D5C);
+    final ink = dark ? Colors.white : const Color(0xFF00357A);
+    final mark = BrandMark(size: size * 1.15);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      BrandMark(size: size * 1.15),
+      // On dark surfaces the seal sits on a white tile so its navy lettering stays legible.
+      dark ? Container(padding: EdgeInsets.all(size * .08), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)), child: mark) : mark,
       SizedBox(width: size * .26),
       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text('SLIPR', style: TextStyle(fontFamily: 'PlexSans', fontWeight: FontWeight.w700, fontSize: size * .56, color: ink, height: 1, letterSpacing: size * .03)),
