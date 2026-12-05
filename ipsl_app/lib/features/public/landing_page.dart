@@ -73,19 +73,47 @@ class _NavLink extends StatefulWidget {
 class _NavLinkState extends State<_NavLink> {
   bool h = false;
   @override
-  Widget build(BuildContext context) => MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => h = true),
-        onExit: (_) => setState(() => h = false),
-        child: GestureDetector(
-          onTap: () => context.go(widget.path),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Text(widget.label, style: TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: FontWeight.w500, color: Brand.navy,
-                decoration: h ? TextDecoration.underline : TextDecoration.none, decorationThickness: 2, decorationColor: Brand.blue)),
+  Widget build(BuildContext context) {
+    final active = GoRouterState.of(context).uri.path == widget.path;
+    final on = h || active;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => h = true),
+      onExit: (_) => setState(() => h = false),
+      child: GestureDetector(
+        onTap: () => context.go(widget.path),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: IntrinsicWidth(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SizedBox(height: 10),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                style: TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on ? Brand.navyBrand : Brand.muted, letterSpacing: .1),
+                child: Text(widget.label, textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: 8),
+              // Indicator grows from the centre; flag-green on hover, navy for the current page.
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: on ? 1 : 0),
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, _) => Align(
+                  child: FractionallySizedBox(
+                    widthFactor: v,
+                    child: Container(height: 2.5,
+                        decoration: BoxDecoration(color: active ? Brand.navyBrand : Brand.flagGreen, borderRadius: BorderRadius.circular(2))),
+                  ),
+                ),
+              ),
+            ]),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 // ===================================================================== hero
