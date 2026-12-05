@@ -13,7 +13,7 @@ class LogoMark extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
-  static const green = Color(0xFF0A5C36), greenDeep = Color(0xFF073F26), blue = Color(0xFF0072C6),
+  static const green = Color(0xFF0A5C36), blue = Color(0xFF0072C6),
       navy = Color(0xFF0B2E4F), gold = Color(0xFF1EB53A), goldDeep = Color(0xFF0072C6);
 
   @override
