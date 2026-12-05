@@ -23,11 +23,11 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage> {
       Constrained(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader('My Applications', subtitle: 'Track every filing from draft to certificate.', actions: [
-            FilledButton.icon(onPressed: () => context.go('/apply'), icon: const Icon(Icons.add_rounded), label: const Text('New application')),
+            FilledButton.icon(onPressed: () => context.go('/apply'), icon: const Icon(Icons.add_outlined), label: const Text('New application')),
           ]),
           TextField(
             onChanged: (v) => setState(() => q = v.toLowerCase()),
-            decoration: const InputDecoration(hintText: 'Search by title or reference…', prefixIcon: Icon(Icons.search_rounded)),
+            decoration: const InputDecoration(hintText: 'Search by title or reference…', prefixIcon: Icon(Icons.search_outlined)),
           ),
           const SizedBox(height: 14),
           SingleChildScrollView(
@@ -53,7 +53,7 @@ class _ApplicationsPageState extends ConsumerState<ApplicationsPage> {
                   (filter == 'all' || a['status'] == filter) &&
                   (q.isEmpty || '${a['title']} ${a['reference_no']}'.toLowerCase().contains(q))).toList();
               if (rows.isEmpty) {
-                return const EmptyState(icon: Icons.inbox_rounded, title: 'Nothing here', message: 'No applications match this filter.');
+                return const EmptyState(icon: Icons.inbox_outlined, title: 'Nothing here', message: 'No applications match this filter.');
               }
               return SectionCard(
                 padding: const EdgeInsets.all(12),

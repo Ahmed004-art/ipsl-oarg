@@ -58,7 +58,7 @@ class _SearchPageState extends State<SearchPage> {
             onChanged: (_) { _deb?.cancel(); _deb = Timer(const Duration(milliseconds: 400), _search); },
             decoration: InputDecoration(
               hintText: 'Title, owner, reference or registration number…',
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(Icons.search_outlined),
               suffixIcon: loading ? const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))) : null,
             ),
           ),
@@ -73,7 +73,7 @@ class _SearchPageState extends State<SearchPage> {
           Text('${rows.length} result(s)', style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.grey)),
           const SizedBox(height: 10),
           if (!loading && rows.isEmpty)
-            const EmptyState(icon: Icons.search_off_rounded, title: 'No matches', message: 'Try a different search term or IP type.')
+            const EmptyState(icon: Icons.search_off_outlined, title: 'No matches', message: 'Try a different search term or IP type.')
           else
             for (final (i, r) in rows.indexed)
               Padding(

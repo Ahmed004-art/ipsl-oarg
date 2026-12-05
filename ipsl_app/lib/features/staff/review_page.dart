@@ -37,7 +37,7 @@ class _ReviewPageState extends State<ReviewPage> {
       Constrained(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader('Examination Queue', subtitle: 'Oldest first. Examine, request information, publish and grant registrations.',
-              actions: [IconButton.filledTonal(onPressed: reload, icon: const Icon(Icons.refresh_rounded))]),
+              actions: [IconButton.filledTonal(onPressed: reload, icon: const Icon(Icons.refresh_outlined))]),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
@@ -58,10 +58,10 @@ class _ReviewPageState extends State<ReviewPage> {
             SizedBox(
               width: 320,
               child: TextField(onChanged: (v) => setState(() => q = v.toLowerCase()),
-                  decoration: const InputDecoration(isDense: true, hintText: 'Filter by title, ref, applicant…', prefixIcon: Icon(Icons.filter_list_rounded))),
+                  decoration: const InputDecoration(isDense: true, hintText: 'Filter by title, ref, applicant…', prefixIcon: Icon(Icons.filter_list_outlined))),
             ),
             DropdownButton<String?>(
-              value: type, hint: const Text('All IP types'), borderRadius: BorderRadius.circular(12),
+              value: type, hint: const Text('All IP types'), borderRadius: BorderRadius.circular(6),
               items: [const DropdownMenuItem(value: null, child: Text('All IP types')), ...ipTypes.map((i) => DropdownMenuItem(value: i.key, child: Text(i.label)))],
               onChanged: (v) { type = v; reload(); },
             ),
@@ -75,7 +75,7 @@ class _ReviewPageState extends State<ReviewPage> {
               if (!snap.hasData) return const LoadingView();
               final rows = snap.data!.where((a) => q.isEmpty ||
                   '${a['title']} ${a['reference_no']} ${a['applicant']?['full_name']}'.toLowerCase().contains(q)).toList();
-              if (rows.isEmpty) return const EmptyState(icon: Icons.task_alt_rounded, title: 'Queue is clear', message: 'No applications in this state.');
+              if (rows.isEmpty) return const EmptyState(icon: Icons.task_alt_outlined, title: 'Queue is clear', message: 'No applications in this state.');
               return Card(
                 clipBehavior: Clip.antiAlias,
                 child: SingleChildScrollView(

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, OtpType, UserAttributes;
 import '../../core/avatar.dart';
+import '../../core/logo.dart';
 import '../../core/config.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
@@ -19,57 +20,65 @@ class _AuthLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = isWide(context);
     final t = Theme.of(context).textTheme;
-    final formSide = Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (!wide) ...[Align(alignment: Alignment.centerLeft, child: GestureDetector(onTap: () => context.go('/'), child: const BrandLogo())), const SizedBox(height: 36)],
-            Text(title, style: t.headlineMedium),
-            const SizedBox(height: 6),
-            Text(subtitle, style: t.bodyMedium?.copyWith(color: t.bodyMedium?.color?.withValues(alpha: .6))),
-            const SizedBox(height: 28),
-            form,
-          ]),
-        ).animate().fadeIn(duration: 400.ms).slideY(begin: .05),
-      ),
-    );
-    if (!wide) return Scaffold(body: SafeArea(child: formSide));
-    return Scaffold(
-      body: Row(children: [
-        Expanded(
-          child: Container(
-            decoration: const BoxDecoration(gradient: Brand.heroGradient),
-            padding: const EdgeInsets.all(48),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              GestureDetector(onTap: () => context.go('/'), child: const MouseRegion(cursor: SystemMouseCursors.click, child: BrandLogo(light: true))),
-              const Spacer(),
-              Text('Your creativity,\nlegally protected.',
-                  style: t.displaySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
-              const SizedBox(height: 18),
-              Text('Join innovators, artists, startups and researchers protecting their work with the Registrar General.',
-                  style: t.titleMedium?.copyWith(color: Colors.white70, height: 1.5)),
-              const SizedBox(height: 32),
-              for (final s in const [
-                'Secure, encrypted accounts with role-based access',
-                'Real-time status tracking and notifications',
-                'QR-verifiable digital certificates',
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(children: [
-                    const Icon(Icons.check_circle_rounded, color: Brand.gold),
-                    const SizedBox(width: 12),
-                    Text(s, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                  ]),
-                ),
-              const Spacer(),
-              const Text('A Digital Public Good for Sierra Leone 🇸🇱', style: TextStyle(color: Colors.white54)),
+    final formSide = Container(
+      color: Colors.white,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (!wide) ...[Align(alignment: Alignment.centerLeft, child: InkWell(onTap: () => context.go('/'), child: const BrandLogo(size: 32))), const SizedBox(height: 32)],
+              Text(title, style: t.headlineLarge?.copyWith(color: Brand.navyBrand)),
+              const SizedBox(height: 8),
+              Text(subtitle, style: t.bodyLarge?.copyWith(color: Brand.muted)),
+              const SizedBox(height: 28),
+              form,
             ]),
           ),
         ),
-        Expanded(child: formSide),
+      ),
+    );
+    if (!wide) return Scaffold(backgroundColor: Colors.white, body: SafeArea(child: Column(children: [const FlagBand(), Expanded(child: formSide)])));
+    return Scaffold(
+      body: Column(children: [
+        const FlagBand(),
+        Expanded(child: Row(children: [
+          Expanded(
+            flex: 5,
+            child: Container(
+              color: Brand.navyBrand,
+              padding: const EdgeInsets.fromLTRB(56, 48, 56, 40),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                InkWell(onTap: () => context.go('/'), child: const LogoLockup(size: 36, light: true)),
+                const Spacer(),
+                const Eyebrow('Republic of Sierra Leone', color: Color(0xFF8FD3A6)),
+                const SizedBox(height: 14),
+                Text('Your ideas deserve\nlegal protection.', style: t.displaySmall?.copyWith(color: Colors.white, height: 1.12)),
+                const SizedBox(height: 18),
+                Text('One account to file, pay for and track every intellectual property application with the Registrar General.',
+                    style: t.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: .78))),
+                const SizedBox(height: 32),
+                for (final s in const [
+                  ('Secure', 'Encrypted accounts, private documents, audited access'),
+                  ('Transparent', 'Every stage of examination tracked and notified'),
+                  ('Verifiable', 'Certificates anyone can check with a QR code'),
+                ])
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .15)))),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(width: 110, child: Text(s.$1, style: const TextStyle(fontFamily: kSans, color: Colors.white, fontWeight: FontWeight.w600))),
+                      Expanded(child: Text(s.$2, style: TextStyle(fontFamily: kSans, color: Colors.white.withValues(alpha: .72)))),
+                    ]),
+                  ),
+                const Spacer(),
+                Text('Office of the Administrator and Registrar General · Freetown', style: TextStyle(fontFamily: kSans, fontSize: 12.5, color: Colors.white.withValues(alpha: .55))),
+              ]),
+            ),
+          ),
+          Expanded(flex: 6, child: formSide),
+        ])),
       ]),
     );
   }
@@ -127,7 +136,7 @@ class _LoginPageState extends State<LoginPage> {
               controller: email,
               autofillHints: const [AutofillHints.email],
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded)),
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_outlined)),
               validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : 'Enter a valid email',
             ),
             const SizedBox(height: 16),
@@ -138,8 +147,8 @@ class _LoginPageState extends State<LoginPage> {
               onFieldSubmitted: (_) => submit(),
               decoration: InputDecoration(
                 labelText: 'Password',
-                prefixIcon: const Icon(Icons.lock_rounded),
-                suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded), onPressed: () => setState(() => obscure = !obscure)),
+                prefixIcon: const Icon(Icons.lock_outlined),
+                suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => obscure = !obscure)),
               ),
               validator: (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
             ),
@@ -247,7 +256,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     Positioned(right: 0, bottom: 0, child: Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(color: Brand.gold, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
-                      child: const Icon(Icons.photo_camera_rounded, size: 16, color: Brand.navy),
+                      child: const Icon(Icons.photo_camera_outlined, size: 16, color: Brand.navy),
                     )),
                   ]),
                 ),
@@ -259,19 +268,19 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
           const SizedBox(height: 18),
           TextFormField(controller: name, textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Full legal name', prefixIcon: Icon(Icons.badge_rounded)),
+              decoration: const InputDecoration(labelText: 'Full legal name', prefixIcon: Icon(Icons.badge_outlined)),
               validator: (v) => (v ?? '').trim().split(' ').length < 2 ? 'Enter first and last name' : null),
           const SizedBox(height: 14),
           TextFormField(controller: email, keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded)),
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_outlined)),
               validator: (v) => v != null && RegExp(r'^\S+@\S+\.\S+$').hasMatch(v.trim()) ? null : 'Enter a valid email'),
           const SizedBox(height: 14),
           TextFormField(controller: phone, keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone number', hintText: '+232 76 123456', prefixIcon: Icon(Icons.phone_rounded)),
+              decoration: const InputDecoration(labelText: 'Phone number', hintText: '+232 76 123456', prefixIcon: Icon(Icons.phone_outlined)),
               validator: (v) => RegExp(r'^\+?[0-9 ]{8,15}$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid phone number'),
           const SizedBox(height: 14),
           TextFormField(controller: org,
-              decoration: const InputDecoration(labelText: 'Organisation (optional)', prefixIcon: Icon(Icons.business_rounded))),
+              decoration: const InputDecoration(labelText: 'Organisation (optional)', prefixIcon: Icon(Icons.business_outlined))),
           const SizedBox(height: 14),
           TextFormField(
             controller: pass,
@@ -279,8 +288,8 @@ class _RegisterPageState extends State<RegisterPage> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Password',
-              prefixIcon: const Icon(Icons.lock_rounded),
-              suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded), onPressed: () => setState(() => obscure = !obscure)),
+              prefixIcon: const Icon(Icons.lock_outlined),
+              suffixIcon: IconButton(icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => obscure = !obscure)),
             ),
             validator: (v) => strength < .75 ? 'Use 8+ chars with upper-case, number & symbol' : null,
           ),
@@ -289,7 +298,7 @@ class _RegisterPageState extends State<RegisterPage> {
               child: LinearProgressIndicator(value: s, minHeight: 6, color: sc, backgroundColor: sc.withValues(alpha: .15))),
           const SizedBox(height: 14),
           TextFormField(controller: pass2, obscureText: true,
-              decoration: const InputDecoration(labelText: 'Confirm password', prefixIcon: Icon(Icons.lock_outline_rounded)),
+              decoration: const InputDecoration(labelText: 'Confirm password', prefixIcon: Icon(Icons.lock_outline)),
               validator: (v) => v != pass.text ? 'Passwords do not match' : null),
           const SizedBox(height: 10),
           CheckboxListTile(
@@ -366,7 +375,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!sent) ...[
           TextField(controller: email, keyboardType: TextInputType.emailAddress, onSubmitted: (_) => send(),
-              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_rounded))),
+              decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.mail_outlined))),
           const SizedBox(height: 18),
           FilledButton(onPressed: busy ? null : send, child: const Text('Send reset code')),
         ] else ...[
@@ -374,10 +383,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 10),
               decoration: const InputDecoration(counterText: '', labelText: 'Reset code', hintText: '••••••')),
           const SizedBox(height: 12),
-          TextField(controller: pass, obscureText: true, decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_rounded))),
+          TextField(controller: pass, obscureText: true, decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_outlined))),
           const SizedBox(height: 12),
           TextField(controller: pass2, obscureText: true, onSubmitted: (_) => reset(),
-              decoration: const InputDecoration(labelText: 'Confirm new password', prefixIcon: Icon(Icons.lock_outline_rounded))),
+              decoration: const InputDecoration(labelText: 'Confirm new password', prefixIcon: Icon(Icons.lock_outline))),
           const SizedBox(height: 18),
           FilledButton(onPressed: busy ? null : reset, child: const Text('Set new password')),
           TextButton(onPressed: busy ? null : send, child: const Text('Resend code')),
@@ -472,7 +481,7 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
         child: Container(
           padding: const EdgeInsets.all(26),
           decoration: BoxDecoration(color: Brand.green.withValues(alpha: .1), shape: BoxShape.circle),
-          child: const Icon(Icons.mark_email_unread_rounded, size: 56, color: Brand.green),
+          child: const Icon(Icons.mark_email_unread_outlined, size: 56, color: Brand.green),
         ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(begin: const Offset(.94, .94), end: const Offset(1.04, 1.04), duration: 1200.ms),
       ),
       const SizedBox(height: 22),
@@ -489,13 +498,13 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
         decoration: const InputDecoration(counterText: '', hintText: '••••••', labelText: 'Confirmation code'),
       ),
       const SizedBox(height: 10),
-      FilledButton.icon(onPressed: verifying ? null : verifyCode, icon: const Icon(Icons.verified_rounded), label: const Text('Verify code')),
+      FilledButton.icon(onPressed: verifying ? null : verifyCode, icon: const Icon(Icons.verified_outlined), label: const Text('Verify code')),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Brand.blue.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: Brand.blue.withValues(alpha: .07), borderRadius: BorderRadius.circular(6)),
         child: const Row(children: [
-          Icon(Icons.devices_rounded, color: Brand.blue),
+          Icon(Icons.devices_outlined, color: Brand.blue),
           SizedBox(width: 12),
           Expanded(child: Text('Type the code above, or tap "Confirm my email" in the message on any device — even your phone. '
               'Keep this page open: it continues to your dashboard automatically.')),
@@ -508,7 +517,7 @@ class _AwaitConfirmationState extends State<AwaitConfirmation> {
         Text('Waiting for confirmation…', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
       ]),
       const SizedBox(height: 22),
-      OutlinedButton.icon(onPressed: checking ? null : () => check(manual: true), icon: const Icon(Icons.refresh_rounded), label: const Text("I tapped the link — continue")),
+      OutlinedButton.icon(onPressed: checking ? null : () => check(manual: true), icon: const Icon(Icons.refresh_outlined), label: const Text("I tapped the link — continue")),
       const SizedBox(height: 10),
       OutlinedButton(onPressed: resending || cooldown > 0 ? null : resend,
           child: Text(cooldown > 0 ? 'Resend email in ${cooldown}s' : 'Resend confirmation email')),

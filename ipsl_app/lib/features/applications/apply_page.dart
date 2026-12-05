@@ -245,7 +245,7 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
       await showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          icon: const Icon(Icons.celebration_rounded, size: 56, color: Brand.green),
+          icon: const Icon(Icons.celebration_outlined, size: 56, color: Brand.green),
           title: const Text('Application submitted!'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Your reference number is'),
@@ -276,7 +276,7 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader(type == null ? 'New Application' : 'New ${ipInfo(type!).label} Application',
               subtitle: appId == null ? 'Complete each step — your progress is saved as a draft.' : 'Draft saved • continue where you left off',
-              actions: [if (appId != null && step > 0) OutlinedButton.icon(onPressed: busy ? null : _saveDraft, icon: const Icon(Icons.save_rounded), label: const Text('Save draft'))]),
+              actions: [if (appId != null && step > 0) OutlinedButton.icon(onPressed: busy ? null : _saveDraft, icon: const Icon(Icons.save_outlined), label: const Text('Save draft'))]),
           _Stepper(labels: labels, current: step),
           const SizedBox(height: 24),
           AnimatedSwitcher(
@@ -293,12 +293,12 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
           if (step > 0)
             Row(children: [
               if (step > (widget.type != null && appId == null ? 1 : 0))
-                OutlinedButton.icon(onPressed: busy ? null : () => setState(() => step--), icon: const Icon(Icons.arrow_back_rounded), label: const Text('Back')),
+                OutlinedButton.icon(onPressed: busy ? null : () => setState(() => step--), icon: const Icon(Icons.arrow_back_outlined), label: const Text('Back')),
               const Spacer(),
               if (step < 4)
                 FilledButton.icon(
                   onPressed: busy ? null : _next,
-                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.arrow_forward_rounded),
+                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.arrow_forward_outlined),
                   label: const Text('Continue')),
             ]),
         ]),
@@ -317,7 +317,7 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
         for (final ip in ipTypes)
           Card(
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(6),
               onTap: () => setState(() {
                 type = ip.key;
                 parties..clear()..add(_Party(_defaultRole));
@@ -349,7 +349,7 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
           final d = await showDatePicker(context: context, firstDate: DateTime(1950), lastDate: DateTime.now(), initialDate: value ?? DateTime.now());
           if (d != null) setState(() => onPick(d));
         },
-        child: InputDecorator(decoration: _dec(label, icon: Icons.event_rounded), child: Text(value == null ? 'Select date' : fmtDate(value.toIso8601String()))),
+        child: InputDecorator(decoration: _dec(label, icon: Icons.event_outlined), child: Text(value == null ? 'Select date' : fmtDate(value.toIso8601String()))),
       );
 
   Widget _detailsStep() {
@@ -367,27 +367,27 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
                 'software' => 'Software / project name',
                 'industrial_design' => 'Title of design',
                 _ => 'Title of work',
-              }, icon: Icons.title_rounded),
+              }, icon: Icons.title_outlined),
               onChanged: type == 'trademark' ? (v) { c('mark_text').text = v; _checkMarks(v); } : null),
           if (type == 'trademark') _conflictPanel(),
           _gap(),
-          TextFormField(controller: description, maxLines: 3, decoration: _dec('Short description', icon: Icons.notes_rounded)),
+          TextFormField(controller: description, maxLines: 3, decoration: _dec('Short description', icon: Icons.notes_outlined)),
           _gap(),
           ...switch (type) {
             'copyright' => [
-                DropdownButtonFormField(initialValue: workType, decoration: _dec('Type of work', icon: Icons.category_rounded),
+                DropdownButtonFormField(initialValue: workType, decoration: _dec('Type of work', icon: Icons.category_outlined),
                     items: const ['literary', 'musical', 'artistic', 'audiovisual', 'photographic', 'dramatic', 'architectural']
                         .map((e) => DropdownMenuItem(value: e, child: Text(e[0].toUpperCase() + e.substring(1)))).toList(),
                     onChanged: (v) => workType = v!),
                 _gap(),
                 _dateField('Date of creation', creationDate, (d) => creationDate = d),
                 _gap(),
-                TextFormField(controller: c('language'), decoration: _dec('Language of work', icon: Icons.translate_rounded)),
+                TextFormField(controller: c('language'), decoration: _dec('Language of work', icon: Icons.translate_outlined)),
                 SwitchListTile(contentPadding: EdgeInsets.zero, value: published, onChanged: (v) => setState(() => published = v),
                     title: const Text('This work has been published')),
               ],
             'trademark' => [
-                DropdownButtonFormField(initialValue: markType, decoration: _dec('Mark type', icon: Icons.style_rounded),
+                DropdownButtonFormField(initialValue: markType, decoration: _dec('Mark type', icon: Icons.style_outlined),
                     items: const {'word': 'Word mark', 'figurative': 'Figurative (logo)', 'combined': 'Combined (word + logo)', 'sound': 'Sound mark'}
                         .entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
                     onChanged: (v) => markType = v!),
@@ -409,58 +409,58 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
                 ),
                 _gap(),
                 TextFormField(controller: c('goods_services'), maxLines: 3, validator: _req,
-                    decoration: _dec('Goods / services covered', hint: 'e.g. Rice, flour and cassava products', icon: Icons.inventory_2_rounded)),
+                    decoration: _dec('Goods / services covered', hint: 'e.g. Rice, flour and cassava products', icon: Icons.inventory_2_outlined)),
                 _gap(),
-                TextFormField(controller: c('colors_claimed'), decoration: _dec('Colours claimed (optional)', icon: Icons.palette_rounded)),
+                TextFormField(controller: c('colors_claimed'), decoration: _dec('Colours claimed (optional)', icon: Icons.palette_outlined)),
               ],
             'patent' => [
-                DropdownButtonFormField(initialValue: patentKind, decoration: _dec('Kind of protection', icon: Icons.category_rounded),
+                DropdownButtonFormField(initialValue: patentKind, decoration: _dec('Kind of protection', icon: Icons.category_outlined),
                     items: const [DropdownMenuItem(value: 'invention', child: Text('Patent for invention')), DropdownMenuItem(value: 'utility_model', child: Text('Utility model'))],
                     onChanged: (v) => patentKind = v!),
                 _gap(),
-                TextFormField(controller: c('technical_field'), validator: _req, decoration: _dec('Technical field', hint: 'e.g. Agricultural machinery', icon: Icons.science_rounded)),
+                TextFormField(controller: c('technical_field'), validator: _req, decoration: _dec('Technical field', hint: 'e.g. Agricultural machinery', icon: Icons.science_outlined)),
                 _gap(),
-                TextFormField(controller: c('abstract'), validator: _req, maxLines: 4, decoration: _dec('Abstract (max 150 words)', icon: Icons.short_text_rounded)),
+                TextFormField(controller: c('abstract'), validator: _req, maxLines: 4, decoration: _dec('Abstract (max 150 words)', icon: Icons.short_text_outlined)),
                 _gap(),
                 TextFormField(controller: c('claims'), validator: _req, maxLines: 6,
-                    decoration: _dec('Claims', hint: '1. A device comprising…\n2. The device of claim 1, wherein…', icon: Icons.format_list_numbered_rounded)),
+                    decoration: _dec('Claims', hint: '1. A device comprising…\n2. The device of claim 1, wherein…', icon: Icons.format_list_numbered_outlined)),
                 _gap(),
                 _dateField('Priority date (if claiming earlier filing)', priorityDate, (d) => priorityDate = d),
                 _gap(),
-                TextFormField(controller: c('priority_country'), decoration: _dec('Priority country (optional)', icon: Icons.flag_rounded)),
+                TextFormField(controller: c('priority_country'), decoration: _dec('Priority country (optional)', icon: Icons.flag_outlined)),
               ],
             'industrial_design' => [
-                TextFormField(controller: c('product'), validator: _req, decoration: _dec('Product the design is applied to', icon: Icons.chair_rounded)),
+                TextFormField(controller: c('product'), validator: _req, decoration: _dec('Product the design is applied to', icon: Icons.chair_outlined)),
                 _gap(),
-                TextFormField(controller: c('locarno_class'), decoration: _dec('Locarno class (e.g. 06-01)', icon: Icons.tag_rounded)),
+                TextFormField(controller: c('locarno_class'), decoration: _dec('Locarno class (e.g. 06-01)', icon: Icons.tag_outlined)),
                 _gap(),
-                TextFormField(controller: c('novelty_statement'), maxLines: 4, validator: _req, decoration: _dec('Statement of novelty', icon: Icons.auto_awesome_rounded)),
+                TextFormField(controller: c('novelty_statement'), maxLines: 4, validator: _req, decoration: _dec('Statement of novelty', icon: Icons.auto_awesome_outlined)),
               ],
             'software' => [
                 Row(children: [
-                  Expanded(child: TextFormField(controller: c('version'), decoration: _dec('Version', hint: '1.0.0', icon: Icons.numbers_rounded))),
+                  Expanded(child: TextFormField(controller: c('version'), decoration: _dec('Version', hint: '1.0.0', icon: Icons.numbers_outlined))),
                   const SizedBox(width: 12),
-                  Expanded(child: TextFormField(controller: c('languages'), decoration: _dec('Languages / stack', hint: 'Dart, SQL', icon: Icons.code_rounded))),
+                  Expanded(child: TextFormField(controller: c('languages'), decoration: _dec('Languages / stack', hint: 'Dart, SQL', icon: Icons.code_outlined))),
                 ]),
                 _gap(),
-                DropdownButtonFormField(initialValue: license, decoration: _dec('Licence (SPDX)', icon: Icons.balance_rounded),
+                DropdownButtonFormField(initialValue: license, decoration: _dec('Licence (SPDX)', icon: Icons.balance_outlined),
                     items: spdxLicenses.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
                     onChanged: (v) => setState(() { license = v!; openSource = v != 'Proprietary'; })),
-                TextButton.icon(onPressed: () => context.go('/compliance'), icon: const Icon(Icons.help_outline_rounded, size: 18),
+                TextButton.icon(onPressed: () => context.go('/compliance'), icon: const Icon(Icons.help_outline_outlined, size: 18),
                     label: const Text('Not sure? Use the licence advisor')),
-                TextFormField(controller: c('repository_url'), decoration: _dec('Public repository URL', hint: 'https://github.com/…', icon: Icons.link_rounded),
+                TextFormField(controller: c('repository_url'), decoration: _dec('Public repository URL', hint: 'https://github.com/…', icon: Icons.link_outlined),
                     validator: (v) => openSource && (v ?? '').trim().isNotEmpty && !Uri.parse(v!.trim()).isAbsolute ? 'Enter a valid URL' : null),
                 SwitchListTile(contentPadding: EdgeInsets.zero, value: openSource, onChanged: (v) => setState(() => openSource = v),
                     title: const Text('Open source / candidate Digital Public Good')),
               ],
             _ => [
-                DropdownButtonFormField(initialValue: bizType, decoration: _dec('Business type', icon: Icons.business_center_rounded),
+                DropdownButtonFormField(initialValue: bizType, decoration: _dec('Business type', icon: Icons.business_center_outlined),
                     items: const ['Sole proprietorship', 'Partnership'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                     onChanged: (v) => bizType = v!),
                 _gap(),
-                TextFormField(controller: c('nature_of_business'), validator: _req, decoration: _dec('Nature of business', icon: Icons.work_rounded)),
+                TextFormField(controller: c('nature_of_business'), validator: _req, decoration: _dec('Nature of business', icon: Icons.work_outlined)),
                 _gap(),
-                TextFormField(controller: c('principal_address'), validator: _req, decoration: _dec('Principal place of business', icon: Icons.location_on_rounded)),
+                TextFormField(controller: c('principal_address'), validator: _req, decoration: _dec('Principal place of business', icon: Icons.location_on_outlined)),
               ],
           },
         ]),
@@ -473,10 +473,10 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.orange.withValues(alpha: .1), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.orange.withValues(alpha: .4))),
+      decoration: BoxDecoration(color: Colors.orange.withValues(alpha: .1), borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.orange.withValues(alpha: .4))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Row(children: [
-          Icon(Icons.warning_amber_rounded, color: Colors.orange),
+          Icon(Icons.warning_amber_outlined, color: Colors.orange),
           SizedBox(width: 8),
           Text('Similar existing marks found', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
@@ -492,14 +492,14 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
             ]),
           ),
       ]),
-    ).animate().fadeIn().shake(hz: 2, duration: 400.ms);
+    );
   }
 
   Widget _partiesStep() {
     const roleLabels = {'author': 'Author', 'owner': 'Owner', 'inventor': 'Inventor', 'designer': 'Designer', 'developer': 'Developer', 'proprietor': 'Proprietor'};
     return SectionCard(
       title: 'Owners, authors & inventors',
-      trailing: TextButton.icon(onPressed: () => setState(() => parties.add(_Party(_defaultRole))), icon: const Icon(Icons.person_add_rounded), label: const Text('Add person')),
+      trailing: TextButton.icon(onPressed: () => setState(() => parties.add(_Party(_defaultRole))), icon: const Icon(Icons.person_add_outlined), label: const Text('Add person')),
       child: Form(
         key: _partiesForm,
         child: Column(children: [
@@ -507,7 +507,7 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
             Container(
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Theme.of(context).dividerTheme.color!)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: Theme.of(context).dividerTheme.color!)),
               child: Column(children: [
                 Row(children: [
                   CircleAvatar(radius: 14, backgroundColor: Brand.green, child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 12))),
@@ -519,15 +519,15 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
                         onChanged: (v) => p.role = v!),
                   ),
                   const Spacer(),
-                  if (parties.length > 1) IconButton(onPressed: () => setState(() => parties.removeAt(i)), icon: const Icon(Icons.delete_outline_rounded, color: Brand.danger)),
+                  if (parties.length > 1) IconButton(onPressed: () => setState(() => parties.removeAt(i)), icon: const Icon(Icons.delete_outline_outlined, color: Brand.danger)),
                 ]),
                 const SizedBox(height: 12),
-                TextFormField(controller: p.name, validator: _req, decoration: _dec('Full name', icon: Icons.person_rounded)),
+                TextFormField(controller: p.name, validator: _req, decoration: _dec('Full name', icon: Icons.person_outlined)),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: TextFormField(controller: p.nationality, decoration: _dec('Nationality', icon: Icons.flag_rounded))),
+                  Expanded(child: TextFormField(controller: p.nationality, decoration: _dec('Nationality', icon: Icons.flag_outlined))),
                   const SizedBox(width: 12),
-                  Expanded(child: TextFormField(controller: p.address, decoration: _dec('Address', icon: Icons.home_rounded))),
+                  Expanded(child: TextFormField(controller: p.address, decoration: _dec('Address', icon: Icons.home_outlined))),
                 ]),
               ]),
             ),
@@ -556,19 +556,19 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         color: done ? Brand.green.withValues(alpha: .06) : null,
         border: Border.all(color: done ? Brand.green.withValues(alpha: .4) : Theme.of(context).dividerTheme.color!),
       ),
       child: Row(children: [
-        Icon(done ? Icons.check_circle_rounded : Icons.upload_file_rounded, color: done ? Brand.green : Colors.grey),
+        Icon(done ? Icons.check_circle_outlined : Icons.upload_file_outlined, color: done ? Brand.green : Colors.grey),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('$label${required ? ' *' : ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
             if (done) ...mine.map((d) => Row(children: [
                   Flexible(child: Text('${d['file_name']} • ${((d['size_bytes'] ?? 0) / 1024).toStringAsFixed(0)} KB', style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis)),
-                  IconButton(iconSize: 16, visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_rounded), onPressed: () async {
+                  IconButton(iconSize: 16, visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_outlined), onPressed: () async {
                     await Repo.deleteDocument(d);
                     setState(() => docs.remove(d));
                   }),
@@ -621,9 +621,9 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
           if (paid)
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Brand.green.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Brand.green.withValues(alpha: .08), borderRadius: BorderRadius.circular(6)),
               child: Row(children: [
-                const Icon(Icons.receipt_long_rounded, color: Brand.green),
+                const Icon(Icons.receipt_long_outlined, color: Brand.green),
                 const SizedBox(width: 10),
                 const Expanded(child: Text('Payment confirmed by Monime. You can now submit your application.')),
               ]),
@@ -632,15 +632,15 @@ class _ApplyPageState extends ConsumerState<ApplyPage> {
             if (pendingPay.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: OutlinedButton.icon(onPressed: busy ? null : _syncPayments, icon: const Icon(Icons.sync_rounded),
+                child: OutlinedButton.icon(onPressed: busy ? null : _syncPayments, icon: const Icon(Icons.sync_outlined),
                     label: const Text('I already paid — check payment status')),
               ),
-            FilledButton.tonalIcon(onPressed: _pay, icon: const Icon(Icons.account_balance_wallet_rounded), label: const Text('Pay now with Monime')),
+            FilledButton.tonalIcon(onPressed: _pay, icon: const Icon(Icons.account_balance_wallet_outlined), label: const Text('Pay now with Monime')),
           ],
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: busy || !paid ? null : _submit,
-            icon: const Icon(Icons.send_rounded),
+            icon: const Icon(Icons.send_outlined),
             label: Text(paid ? 'Submit application' : 'Pay to submit'),
           ),
         ]),
@@ -668,7 +668,7 @@ class _Stepper extends StatelessWidget {
               color: i <= current ? null : Theme.of(context).dividerTheme.color,
             ),
             child: Center(child: i < current
-                ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
+                ? const Icon(Icons.check_outlined, color: Colors.white, size: 18)
                 : Text('${i + 1}', style: TextStyle(color: i <= current ? Colors.white : Colors.grey, fontWeight: FontWeight.w800))),
           ),
           if (wide) ...[

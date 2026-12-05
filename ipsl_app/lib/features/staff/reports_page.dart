@@ -94,20 +94,20 @@ class _ReportsPageState extends State<ReportsPage> {
         final byStatus = Map<String, dynamic>.from(s['by_status'] ?? {});
         final monthly = List<Map<String, dynamic>>.from(s['monthly'] ?? []);
         final cards = [
-          StatCard(label: 'Applications', value: '${s['total_apps']}', icon: Icons.folder_rounded, color: Brand.blue),
-          StatCard(label: 'Pending', value: '${s['pending']}', icon: Icons.hourglass_top_rounded, color: Colors.orange),
-          StatCard(label: 'Registered', value: '${s['registered']}', icon: Icons.workspace_premium_rounded, color: Brand.green),
-          StatCard(label: 'Revenue (verified)', value: money(s['revenue'] ?? 0), icon: Icons.payments_rounded, color: Colors.purple),
-          StatCard(label: 'Registered users', value: '${s['users']}', icon: Icons.people_alt_rounded, color: Colors.teal),
-          StatCard(label: 'Rejected', value: '${s['rejected']}', icon: Icons.block_rounded, color: Brand.danger),
+          StatCard(label: 'Applications', value: '${s['total_apps']}', icon: Icons.folder_outlined, color: Brand.blue),
+          StatCard(label: 'Pending', value: '${s['pending']}', icon: Icons.hourglass_top_outlined, color: Colors.orange),
+          StatCard(label: 'Registered', value: '${s['registered']}', icon: Icons.workspace_premium_outlined, color: Brand.green),
+          StatCard(label: 'Revenue (verified)', value: money(s['revenue'] ?? 0), icon: Icons.payments_outlined, color: Colors.purple),
+          StatCard(label: 'Registered users', value: '${s['users']}', icon: Icons.people_alt_outlined, color: Colors.teal),
+          StatCard(label: 'Rejected', value: '${s['rejected']}', icon: Icons.block_outlined, color: Brand.danger),
         ];
         final total = byType.values.fold<num>(0, (a, b) => a + (b as num));
         return ListView(padding: EdgeInsets.all(wide ? 32 : 16), children: [
           Constrained(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               PageHeader('Reports & Analytics', subtitle: 'Live statistics from the IP register.', actions: [
-                OutlinedButton.icon(onPressed: _csv, icon: const Icon(Icons.table_view_rounded), label: const Text('Export CSV')),
-                FilledButton.icon(onPressed: () => _pdf(s), icon: const Icon(Icons.picture_as_pdf_rounded), label: const Text('PDF report')),
+                OutlinedButton.icon(onPressed: _csv, icon: const Icon(Icons.table_view_outlined), label: const Text('Export CSV')),
+                FilledButton.icon(onPressed: () => _pdf(s), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('PDF report')),
               ]),
               GridView.count(
                 crossAxisCount: wide ? 3 : 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),

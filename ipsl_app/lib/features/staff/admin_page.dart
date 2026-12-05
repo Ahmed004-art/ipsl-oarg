@@ -20,9 +20,9 @@ class AdminPage extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const PageHeader('Administration', subtitle: 'Manage users, roles and the official fee schedule.'),
             const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-              Tab(icon: Icon(Icons.manage_accounts_rounded), text: 'Users & roles'),
-              Tab(icon: Icon(Icons.price_change_rounded), text: 'Fee schedule'),
-              Tab(icon: Icon(Icons.backup_rounded), text: 'Data backup'),
+              Tab(icon: Icon(Icons.manage_accounts_outlined), text: 'Users & roles'),
+              Tab(icon: Icon(Icons.price_change_outlined), text: 'Fee schedule'),
+              Tab(icon: Icon(Icons.backup_outlined), text: 'Data backup'),
             ]),
             const SizedBox(height: 16),
             const Expanded(child: TabBarView(children: [_Users(), _Fees(), _Backup()])),
@@ -59,7 +59,7 @@ class _UsersState extends State<_Users> {
     const roleColors = {'applicant': Brand.blue, 'examiner': Colors.orange, 'admin': Brand.green};
     return Column(children: [
       TextField(onChanged: (v) => setState(() => q = v.toLowerCase()),
-          decoration: const InputDecoration(isDense: true, hintText: 'Search users…', prefixIcon: Icon(Icons.search_rounded))),
+          decoration: const InputDecoration(isDense: true, hintText: 'Search users…', prefixIcon: Icon(Icons.search_outlined))),
       const SizedBox(height: 12),
       Expanded(
         child: FutureBuilder(
@@ -85,14 +85,14 @@ class _UsersState extends State<_Users> {
                     subtitle: Text('${u['email']} • ${(u['role'] as String).toUpperCase()} • joined ${fmtDate(u['created_at'])}', style: TextStyle(color: roleColors[u['role']])),
                     trailing: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                       DropdownButton<String>(
-                        value: u['role'], underline: const SizedBox(), borderRadius: BorderRadius.circular(12),
+                        value: u['role'], underline: const SizedBox(), borderRadius: BorderRadius.circular(6),
                         items: const ['applicant', 'examiner', 'admin'].map((r) => DropdownMenuItem(value: r, child: Text(r[0].toUpperCase() + r.substring(1)))).toList(),
                         onChanged: me ? null : (r) => _update(u, {'role': r}),
                       ),
                       if (!me)
                         IconButton(
                           tooltip: u['is_active'] == false ? 'Reactivate' : 'Suspend',
-                          icon: Icon(u['is_active'] == false ? Icons.lock_open_rounded : Icons.block_rounded, color: u['is_active'] == false ? Brand.green : Brand.danger),
+                          icon: Icon(u['is_active'] == false ? Icons.lock_open_outlined : Icons.block_outlined, color: u['is_active'] == false ? Brand.green : Brand.danger),
                           onPressed: () => _update(u, {'is_active': !(u['is_active'] ?? true)}),
                         ),
                     ]),
@@ -156,7 +156,7 @@ class _FeesState extends State<_Fees> {
                     subtitle: Text(ipInfo(f['ip_type']).label),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(money(f['amount_sle']), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                      IconButton(onPressed: () => _edit(f), icon: const Icon(Icons.edit_rounded)),
+                      IconButton(onPressed: () => _edit(f), icon: const Icon(Icons.edit_outlined)),
                     ]),
                   ),
                 ),
@@ -183,7 +183,7 @@ class _BackupState extends State<_Backup> {
   Future<void> run() async {
     setState(() => busy = true);
     try {
-      final out = <String, dynamic>{'generated_at': DateTime.now().toUtc().toIso8601String(), 'system': 'IP-SL OARG', 'tables': {}};
+      final out = <String, dynamic>{'generated_at': DateTime.now().toUtc().toIso8601String(), 'system': 'SLIPR OARG', 'tables': {}};
       for (final t in tables) {
         setState(() => progress = 'Exporting $t…');
         final rows = <dynamic>[];
@@ -217,7 +217,7 @@ class _BackupState extends State<_Backup> {
             const SizedBox(height: 16),
             if (busy) ...[LinearProgressIndicator(), const SizedBox(height: 8), Text(progress)],
             const SizedBox(height: 8),
-            FilledButton.icon(onPressed: busy ? null : run, icon: const Icon(Icons.cloud_download_rounded), label: const Text('Export full backup')),
+            FilledButton.icon(onPressed: busy ? null : run, icon: const Icon(Icons.cloud_download_outlined), label: const Text('Export full backup')),
           ]),
         ),
       ]);

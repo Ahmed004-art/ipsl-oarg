@@ -1,86 +1,178 @@
 import 'package:flutter/material.dart';
 
-/// Brand palette inspired by the Sierra Leone flag.
+/// "Civic Registry" design system.
+/// Colours of the Sierra Leone flag (green · white · blue), flat surfaces,
+/// hairline rules, a serif for headings and IBM Plex for interface text.
 class Brand {
-  static const green = Color(0xFF0E7A4F);
-  static const greenDeep = Color(0xFF064E3B);
-  static const blue = Color(0xFF1D6FD8);
-  static const navy = Color(0xFF0B1E3A);
-  static const gold = Color(0xFFF2B33D);
-  static const danger = Color(0xFFDC3545);
+  // Flag colours
+  static const flagGreen = Color(0xFF1EB53A);
+  static const flagBlue = Color(0xFF0072C6);
 
-  static const heroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF064E3B), Color(0xFF0E7A4F), Color(0xFF1D6FD8)],
-  );
+  // Working palette (taken from the SLIPR logo: navy, flag green, flag blue)
+  static const navyBrand = Color(0xFF0F2D5C);   // primary — logo navy
+  static const green = Color(0xFF0F2D5C);       // primary actions (legacy name kept for call sites)
+  static const greenDeep = Color(0xFF0A1F42);   // footer / emphasis
+  static const greenTint = Color(0xFFE9EEF6);   // selected backgrounds (navy tint)
+  static const success = Color(0xFF138A3E);     // registered / confirmed
+  static const successTint = Color(0xFFE6F4EB);
+  static const blue = Color(0xFF0072C6);        // links, secondary actions
+  static const blueTint = Color(0xFFE6F1FA);
+  static const navy = Color(0xFF14213A);        // body ink
+  static const gold = flagGreen;                // legacy accent name → flag green
+  static const danger = Color(0xFFB42318);
+  static const warning = Color(0xFFB54708);
+  static const line = Color(0xFFDDE3EC);        // hairline rules
+  static const paper = Color(0xFFF5F7FA);       // page background
+  static const muted = Color(0xFF5A6578);       // secondary text
+
+  /// Kept for compatibility: a flat fill (no gradients in this system).
+  static const heroGradient = LinearGradient(colors: [green, green]);
 }
 
-const kFont = 'PlusJakartaSans';
+const kSerif = 'SourceSerif';
+const kSans = 'PlexSans';
+const kMono = 'PlexMono';
+const kFont = kSans;
+
+/// Monospace style for registry numbers (OARG/TM/2026/001001).
+TextStyle mono({double size = 13, Color? color, FontWeight weight = FontWeight.w400}) =>
+    TextStyle(fontFamily: kMono, fontSize: size, color: color, fontWeight: weight, letterSpacing: 0);
+
+/// Thin green · white · blue band used at the top of every page.
+class FlagBand extends StatelessWidget {
+  final double height;
+  const FlagBand({super.key, this.height = 4});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        child: Row(children: [
+          Expanded(child: Container(color: Brand.flagGreen)),
+          Expanded(child: Container(color: Colors.white)),
+          Expanded(child: Container(color: Brand.flagBlue)),
+        ]),
+      );
+}
 
 ThemeData buildTheme(Brightness b) {
   final dark = b == Brightness.dark;
+  final ink = dark ? const Color(0xFFE6EBF3) : Brand.navy;
+  final surface = dark ? const Color(0xFF111826) : Colors.white;
+  final line = dark ? const Color(0xFF243048) : Brand.line;
   final scheme = ColorScheme.fromSeed(
     seedColor: Brand.green,
     brightness: b,
-    primary: dark ? const Color(0xFF34D399) : Brand.green,
-    secondary: Brand.blue,
-    tertiary: Brand.gold,
-    surface: dark ? const Color(0xFF0F172A) : Colors.white,
+    primary: dark ? const Color(0xFF8FB4EC) : Brand.green,
+    onPrimary: dark ? const Color(0xFF071530) : Colors.white,
+    secondary: dark ? const Color(0xFF6CB2F0) : Brand.blue,
+    tertiary: Brand.flagGreen,
+    surface: surface,
+    onSurface: ink,
+    error: Brand.danger,
+    outline: line,
   );
-  final text = (dark ? ThemeData.dark().textTheme : ThemeData.light().textTheme).apply(fontFamily: kFont);
-  final radius = BorderRadius.circular(14);
+  final base = (dark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(fontFamily: kSans, bodyColor: ink, displayColor: ink);
+  TextStyle serif(TextStyle? t, double size, {FontWeight w = FontWeight.w600, double ls = -0.3}) =>
+      (t ?? const TextStyle()).copyWith(fontFamily: kSerif, fontSize: size, fontWeight: w, letterSpacing: ls, height: 1.15, color: ink);
+  final text = base.copyWith(
+    displayLarge: serif(base.displayLarge, 56, ls: -1),
+    displayMedium: serif(base.displayMedium, 46, ls: -0.8),
+    displaySmall: serif(base.displaySmall, 36, ls: -0.6),
+    headlineLarge: serif(base.headlineLarge, 32),
+    headlineMedium: serif(base.headlineMedium, 28),
+    headlineSmall: serif(base.headlineSmall, 22, ls: -0.2),
+    titleLarge: base.titleLarge?.copyWith(fontSize: 19, fontWeight: FontWeight.w600, letterSpacing: 0),
+    titleMedium: base.titleMedium?.copyWith(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0),
+    titleSmall: base.titleSmall?.copyWith(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0),
+    bodyLarge: base.bodyLarge?.copyWith(fontSize: 16.5, height: 1.55),
+    bodyMedium: base.bodyMedium?.copyWith(fontSize: 15, height: 1.5),
+    bodySmall: base.bodySmall?.copyWith(fontSize: 13, height: 1.45, color: dark ? const Color(0xFF9AAAA2) : Brand.muted),
+    labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.1),
+  );
+  const r4 = BorderRadius.all(Radius.circular(4));
+  const r6 = BorderRadius.all(Radius.circular(6));
+  const btnText = TextStyle(fontFamily: kSans, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.1);
+  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: r4, borderSide: BorderSide(color: c, width: w));
+
   return ThemeData(
     useMaterial3: true,
-    fontFamily: kFont,
+    fontFamily: kSans,
     colorScheme: scheme,
     brightness: b,
-    textTheme: text.copyWith(
-      displaySmall: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
-      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
-      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-    ),
-    scaffoldBackgroundColor: dark ? const Color(0xFF070D1A) : const Color(0xFFF4F7FB),
+    textTheme: text,
+    scaffoldBackgroundColor: dark ? const Color(0xFF0A101C) : Brand.paper,
+    splashFactory: InkRipple.splashFactory,
     cardTheme: CardThemeData(
       elevation: 0,
-      color: dark ? const Color(0xFF111A2E) : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: dark ? Colors.white10 : const Color(0xFFE6EBF2)),
-      ),
+      color: surface,
+      shape: RoundedRectangleBorder(borderRadius: r6, side: BorderSide(color: line)),
       margin: EdgeInsets.zero,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? const Color(0xFF0B1324) : const Color(0xFFF8FAFC),
-      border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFE2E8F0))),
-      enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: dark ? Colors.white12 : const Color(0xFFE2E8F0))),
-      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 2)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      fillColor: surface,
+      border: border(dark ? const Color(0xFF34443C) : const Color(0xFFC3CEC8)),
+      enabledBorder: border(dark ? const Color(0xFF34443C) : const Color(0xFFC3CEC8)),
+      focusedBorder: border(scheme.primary, 2),
+      errorBorder: border(Brand.danger),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      labelStyle: TextStyle(color: dark ? const Color(0xFF9AAAA2) : Brand.muted),
+      floatingLabelStyle: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        textStyle: const TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        shape: const RoundedRectangleBorder(borderRadius: r4),
+        textStyle: btnText,
+        elevation: 0,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        textStyle: const TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        shape: const RoundedRectangleBorder(borderRadius: r4),
+        side: BorderSide(color: scheme.primary, width: 1.5),
+        foregroundColor: scheme.primary,
+        textStyle: btnText,
       ),
     ),
-    chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
-    dividerTheme: DividerThemeData(color: dark ? Colors.white10 : const Color(0xFFE6EBF2)),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: dark ? const Color(0xFF6CB2F0) : Brand.blue, textStyle: btnText,
+          shape: const RoundedRectangleBorder(borderRadius: r4)),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: r4, side: BorderSide(color: line)),
+      backgroundColor: surface,
+      selectedColor: dark ? const Color(0xFF1B2A47) : Brand.greenTint,
+      labelStyle: TextStyle(fontFamily: kSans, color: ink, fontSize: 13.5),
+      side: BorderSide(color: line),
+      showCheckmark: false,
+    ),
+    dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: surface,
+      foregroundColor: ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: dark ? Colors.white : Brand.navy),
+      shape: Border(bottom: BorderSide(color: line)),
+      titleTextStyle: TextStyle(fontFamily: kSerif, fontSize: 20, fontWeight: FontWeight.w600, color: ink),
     ),
+    dialogTheme: DialogThemeData(shape: const RoundedRectangleBorder(borderRadius: r6), backgroundColor: surface),
+    snackBarTheme: const SnackBarThemeData(shape: RoundedRectangleBorder(borderRadius: r4)),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: surface,
+      indicatorColor: dark ? const Color(0xFF1B2A47) : Brand.greenTint,
+      indicatorShape: const RoundedRectangleBorder(borderRadius: r4),
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontFamily: kSans, fontSize: 12, fontWeight: FontWeight.w600, color: ink)),
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: scheme.primary,
+      unselectedLabelColor: dark ? const Color(0xFF9AAAA2) : Brand.muted,
+      indicatorColor: scheme.primary,
+      labelStyle: const TextStyle(fontFamily: kSans, fontWeight: FontWeight.w600, fontSize: 14.5),
+      dividerColor: line,
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary, linearTrackColor: line),
+    checkboxTheme: CheckboxThemeData(shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(3)))),
+    listTileTheme: const ListTileThemeData(shape: RoundedRectangleBorder(borderRadius: r4)),
   );
 }

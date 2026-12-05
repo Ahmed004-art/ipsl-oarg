@@ -40,7 +40,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
               if (snap.hasError) return ErrorView(snap.error!);
               if (!snap.hasData) return const LoadingView();
               final rows = snap.data!;
-              if (rows.isEmpty) return const EmptyState(icon: Icons.receipt_long_rounded, title: 'No payments', message: 'Nothing to reconcile.');
+              if (rows.isEmpty) return const EmptyState(icon: Icons.receipt_long_outlined, title: 'No payments', message: 'Nothing to reconcile.');
               final total = rows.fold<double>(0, (s, p) => s + (p['amount_sle'] as num));
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('${rows.length} payment(s) • ${money(total)}', style: const TextStyle(fontWeight: FontWeight.w800)),

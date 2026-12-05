@@ -1,324 +1,360 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/domain.dart';
+import '../../core/logo.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
+/// Public home page — task-first, editorial, registry style.
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: CustomScrollView(slivers: [
+        const SliverToBoxAdapter(child: FlagBand()),
+        const SliverToBoxAdapter(child: PublicHeader()),
         SliverToBoxAdapter(child: _Hero()),
-        SliverToBoxAdapter(child: _IpTypesSection()),
-        SliverToBoxAdapter(child: _HowItWorks()),
+        SliverToBoxAdapter(child: _Facts()),
+        SliverToBoxAdapter(child: _Protection()),
+        SliverToBoxAdapter(child: _Process()),
         SliverToBoxAdapter(child: _ComplianceBand()),
         SliverToBoxAdapter(child: _VerifyBand()),
-        SliverToBoxAdapter(child: _Footer()),
+        const SliverToBoxAdapter(child: PublicFooter()),
       ]),
     );
   }
 }
 
-class _Hero extends StatelessWidget {
+EdgeInsets _gutter(BuildContext c) => EdgeInsets.symmetric(horizontal: isWide(c) ? 40 : 20);
+
+// ===================================================================== header
+class PublicHeader extends StatelessWidget {
+  const PublicHeader({super.key});
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
     final loggedIn = sb.auth.currentSession != null;
-    final t = Theme.of(context).textTheme;
     return Container(
-      decoration: const BoxDecoration(gradient: Brand.heroGradient),
-      child: Stack(children: [
-        // decorative blobs
-        Positioned(right: -120, top: -80, child: _blob(360, Colors.white.withValues(alpha: .07))),
-        Positioned(left: -60, bottom: -140, child: _blob(300, Brand.gold.withValues(alpha: .10))),
-        Constrained(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(24, 18, 24, wide ? 110 : 64),
-            child: Column(children: [
-              Row(children: [
-                const BrandLogo(light: true),
-                const Spacer(),
-                if (wide) ...[
-                  _navLink(context, 'Search Register', '/explore'),
-                  _navLink(context, 'IP Gazette', '/gazette'),
-                  _navLink(context, 'Help', '/help'),
-                  const SizedBox(width: 12),
-                ],
-                if (loggedIn)
-                  FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.greenDeep),
-                    onPressed: () => context.go('/dashboard'), child: const Text('Open dashboard'))
-                else ...[
-                  TextButton(onPressed: () => context.go('/login'),
-                      child: const Text('Sign in', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.greenDeep),
-                    onPressed: () => context.go('/register'), child: const Text('Get started')),
-                ],
-              ]),
-              SizedBox(height: wide ? 90 : 48),
-              Flex(
-                direction: wide ? Axis.horizontal : Axis.vertical,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Flexible(
-                    flex: wide ? 6 : 0,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.white24)),
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.bolt_rounded, color: Brand.gold, size: 18),
-                          SizedBox(width: 6),
-                          Text('Office of the Administrator & Registrar General', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                        ]),
-                      ).animate().fadeIn().slideY(begin: -.3),
-                      const SizedBox(height: 24),
-                      Text('Protect your ideas.\nRegister online in minutes.',
-                          style: (wide ? t.displayMedium : t.displaySmall)?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.1, letterSpacing: -0.5))
-                          .animate().fadeIn(delay: 100.ms, duration: 600.ms).slideY(begin: .2),
-                      const SizedBox(height: 20),
-                      Text('File copyrights, trademarks, patents, industrial designs, software and business names with '
-                          'Sierra Leone\'s Registrar General — track every step, pay securely, and get a verifiable digital certificate. '
-                          'Built as an open Digital Public Good.',
-                          style: t.titleMedium?.copyWith(color: Colors.white.withValues(alpha: .85), height: 1.6, fontWeight: FontWeight.w500))
-                          .animate().fadeIn(delay: 250.ms, duration: 600.ms),
-                      const SizedBox(height: 32),
-                      Wrap(spacing: 14, runSpacing: 12, children: [
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: Brand.gold, foregroundColor: Brand.navy),
-                          onPressed: () => context.go(loggedIn ? '/apply' : '/register'),
-                          icon: const Icon(Icons.rocket_launch_rounded), label: const Text('Start an application')),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54)),
-                          onPressed: () => context.go('/explore'),
-                          icon: const Icon(Icons.search_rounded), label: const Text('Search the IP register')),
-                      ]).animate().fadeIn(delay: 400.ms),
-                      const SizedBox(height: 36),
-                      Wrap(spacing: 28, runSpacing: 12, children: const [
-                        _HeroStat('6', 'IP categories'),
-                        _HeroStat('24/7', 'Online filing'),
-                        _HeroStat('100%', 'Digital tracking'),
-                      ]).animate().fadeIn(delay: 550.ms),
-                    ]),
-                  ),
-                  if (wide) const SizedBox(width: 60) else const SizedBox(height: 48),
-                  Flexible(flex: wide ? 5 : 0, child: const _HeroMockCard()),
-                ],
-              ),
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
-
-  Widget _blob(double s, Color c) => Container(width: s, height: s, decoration: BoxDecoration(shape: BoxShape.circle, color: c));
-  Widget _navLink(BuildContext c, String l, String p) => TextButton(
-      onPressed: () => c.go(p), child: Text(l, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)));
-}
-
-class _HeroStat extends StatelessWidget {
-  final String v, l;
-  const _HeroStat(this.v, this.l);
-  @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(v, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
-        Text(l, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
-      ]);
-}
-
-/// A glassy "application tracker" mock that illustrates the product.
-class _HeroMockCard extends StatelessWidget {
-  const _HeroMockCard();
-  @override
-  Widget build(BuildContext context) {
-    Widget step(String label, bool done, bool active) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(children: [
-            Container(
-              width: 26, height: 26,
-              decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: done ? Brand.gold : Colors.white.withValues(alpha: active ? .3 : .1),
-                  border: active ? Border.all(color: Brand.gold, width: 2) : null),
-              child: done ? const Icon(Icons.check_rounded, size: 16, color: Brand.navy) : null,
-            ),
-            const SizedBox(width: 12),
-            Text(label, style: TextStyle(color: Colors.white.withValues(alpha: done || active ? 1 : .55), fontWeight: FontWeight.w600)),
-          ]),
-        );
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 440),
-      padding: const EdgeInsets.all(26),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white24),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 40, offset: const Offset(0, 20))],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          const IpBadge('trademark', size: 46),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('SALONE CASSAVA CO.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-              Text('OARG/TM/2026/001024', style: TextStyle(color: Colors.white60, fontSize: 12)),
-            ]),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: Brand.gold, borderRadius: BorderRadius.circular(20)),
-            child: const Text('Class 30', style: TextStyle(color: Brand.navy, fontWeight: FontWeight.w800, fontSize: 12)),
-          ),
-        ]),
-        const SizedBox(height: 18),
-        const Divider(color: Colors.white24),
-        const SizedBox(height: 8),
-        step('Application submitted', true, false),
-        step('Fee payment verified', true, false),
-        step('Under examination', false, true),
-        step('Published for opposition', false, false),
-        step('Certificate issued', false, false),
-        const SizedBox(height: 14),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: const LinearProgressIndicator(value: .55, minHeight: 8, backgroundColor: Colors.white12, color: Brand.gold),
-        ),
-      ]),
-    ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: -6, end: 6, duration: 3.seconds, curve: Curves.easeInOut)
-        .animate().fadeIn(delay: 300.ms, duration: 700.ms).scale(begin: const Offset(.92, .92));
-  }
-}
-
-class _IpTypesSection extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final w = MediaQuery.sizeOf(context).width;
-    final cols = w > 1100 ? 3 : w > 700 ? 2 : 1;
-    return Constrained(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 80, 24, 40),
-        child: Column(children: [
-          _eyebrow('WHAT YOU CAN REGISTER'),
-          const SizedBox(height: 10),
-          Text('Every kind of intellectual property, one portal', style: t.headlineMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 40),
-          GridView.count(
-            crossAxisCount: cols,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
-            childAspectRatio: cols == 1 ? 1.9 : 1.45,
-            children: [
-              for (final (i, ip) in ipTypes.indexed)
-                _HoverCard(
-                  onTap: () => context.go('/apply?type=${ip.key}'),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    IpBadge(ip.key, size: 52),
-                    const SizedBox(height: 18),
-                    Text(ip.label, style: t.titleLarge),
-                    const SizedBox(height: 8),
-                    Expanded(child: Text(ip.blurb, style: t.bodyMedium?.copyWith(color: t.bodyMedium?.color?.withValues(alpha: .65), height: 1.5))),
-                    Row(children: [
-                      Icon(Icons.schedule_rounded, size: 16, color: ip.color),
-                      const SizedBox(width: 6),
-                      Text(ip.protection, style: TextStyle(color: ip.color, fontWeight: FontWeight.w700, fontSize: 13)),
-                    ]),
-                  ]),
-                ).animate().fadeIn(delay: (80 * i).ms, duration: 500.ms).slideY(begin: .15),
-            ],
-          ),
+      decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Brand.line))),
+      padding: _gutter(context).copyWith(top: 14, bottom: 14),
+      child: Constrained(
+        child: Row(children: [
+          InkWell(onTap: () => context.go('/'), child: const LogoLockup(size: 34)),
+          const Spacer(),
+          if (wide) ...[
+            const _NavLink('Search the register', '/explore'),
+            const _NavLink('IP Gazette', '/gazette'),
+            const _NavLink('Help & guidance', '/help'),
+            const SizedBox(width: 16),
+          ],
+          if (loggedIn)
+            FilledButton(onPressed: () => context.go('/dashboard'), child: const Text('My account'))
+          else ...[
+            TextButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+            const SizedBox(width: 6),
+            FilledButton(onPressed: () => context.go('/register'), child: const Text('Create account')),
+          ],
         ]),
       ),
     );
   }
 }
 
-Widget _eyebrow(String s) => Text(s, style: const TextStyle(color: Brand.green, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13));
-
-class _HoverCard extends StatefulWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-  const _HoverCard({required this.child, this.onTap});
+class _NavLink extends StatefulWidget {
+  final String label, path;
+  const _NavLink(this.label, this.path);
   @override
-  State<_HoverCard> createState() => _HoverCardState();
+  State<_NavLink> createState() => _NavLinkState();
 }
 
-class _HoverCardState extends State<_HoverCard> {
+class _NavLinkState extends State<_NavLink> {
   bool h = false;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final active = GoRouterState.of(context).uri.path == widget.path;
+    final on = h || active;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => h = true),
       onExit: (_) => setState(() => h = false),
       child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-          transform: Matrix4.translationValues(0, h ? -6 : 0, 0),
-          padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardTheme.color,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: h ? Brand.green.withValues(alpha: .5) : (dark ? Colors.white10 : const Color(0xFFE6EBF2))),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: h ? .10 : .03), blurRadius: h ? 30 : 10, offset: Offset(0, h ? 16 : 4))],
+        onTap: () => context.go(widget.path),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: IntrinsicWidth(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const SizedBox(height: 10),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                style: TextStyle(fontFamily: kSans, fontSize: 15, fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on ? Brand.navyBrand : Brand.muted, letterSpacing: .1),
+                child: Text(widget.label, textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: 8),
+              // Indicator grows from the centre; flag-green on hover, navy for the current page.
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: on ? 1 : 0),
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, _) => Align(
+                  child: FractionallySizedBox(
+                    widthFactor: v,
+                    child: Container(height: 2.5,
+                        decoration: BoxDecoration(color: active ? Brand.navyBrand : Brand.flagGreen, borderRadius: BorderRadius.circular(2))),
+                  ),
+                ),
+              ),
+            ]),
           ),
-          child: widget.child,
         ),
       ),
     );
   }
 }
 
-class _HowItWorks extends StatelessWidget {
+// ===================================================================== hero
+class _Hero extends StatefulWidget {
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> {
+  final q = TextEditingController();
+  void _search() => context.go('/explore?q=${Uri.encodeComponent(q.text.trim())}');
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    const steps = [
-      (Icons.person_add_alt_1_rounded, 'Create an account', 'Sign up with your email and verify your identity details.'),
-      (Icons.edit_document, 'Fill the smart form', 'Guided steps with instant checks, e.g. similar trademark warnings.'),
-      (Icons.payments_rounded, 'Upload & pay', 'Attach documents and pay via Orange Money, Afrimoney or bank.'),
-      (Icons.workspace_premium_rounded, 'Get certified', 'Track examination live and download a QR-verifiable certificate.'),
+    final wide = isWide(context);
+    final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Eyebrow('Office of the Administrator and Registrar General'),
+      const SizedBox(height: 18),
+      Text('Protect your work.\nRegister your rights in Sierra Leone.',
+          style: (wide ? t.displayMedium : t.displaySmall)?.copyWith(color: Brand.navyBrand, height: 1.08)),
+      const SizedBox(height: 20),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Text('File copyrights, trademarks, patents, industrial designs, software and business names online. '
+            'Pay with mobile money, follow every stage of examination and receive a certificate anyone can verify.',
+            style: t.bodyLarge?.copyWith(fontSize: 18, color: Brand.muted)),
+      ),
+      const SizedBox(height: 28),
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        FilledButton(onPressed: () => context.go(sb.auth.currentSession != null ? '/apply' : '/register'),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Start an application'), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 18)])),
+        OutlinedButton(onPressed: () => context.go('/compliance'), child: const Text('Which protection do I need?')),
+      ]),
+      const SizedBox(height: 36),
+      Text('Search the national IP register', style: t.titleSmall),
+      const SizedBox(height: 8),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Row(children: [
+          Expanded(child: TextField(controller: q, onSubmitted: (_) => _search(),
+              decoration: const InputDecoration(hintText: 'Mark, title, owner or registration number', prefixIcon: Icon(Icons.search)))),
+          const SizedBox(width: 8),
+          SizedBox(height: 52, child: FilledButton(onPressed: _search, child: const Text('Search'))),
+        ]),
+      ),
+    ]);
+    return Container(
+      color: Colors.white,
+      padding: _gutter(context).copyWith(top: wide ? 72 : 40, bottom: wide ? 72 : 40),
+      child: Constrained(
+        child: wide
+            ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(flex: 6, child: left),
+                const SizedBox(width: 56),
+                const Expanded(flex: 5, child: _ServicesPanel()),
+              ])
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 36), const _ServicesPanel()]),
+      ),
+    );
+  }
+}
+
+class _ServicesPanel extends StatelessWidget {
+  const _ServicesPanel();
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(IconData, String, String, String)>[
+      (Icons.verified_outlined, 'Register a trademark', 'Brand names and logos, by Nice class', '/apply?type=trademark'),
+      (Icons.menu_book_outlined, 'Record a copyright', 'Books, music, art, film and photographs', '/apply?type=copyright'),
+      (Icons.lightbulb_outline, 'Apply for a patent', 'New technical inventions', '/apply?type=patent'),
+      (Icons.code_outlined, 'Register software', 'Programs, apps and Digital Public Goods', '/apply?type=software'),
+      (Icons.storefront_outlined, 'Register a business name', 'Sole proprietors and partnerships', '/apply?type=business_name'),
+      (Icons.qr_code_2_outlined, 'Verify a certificate', 'Check a registration is genuine', '/explore'),
     ];
     return Container(
-      color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0B1324) : const Color(0xFFEAF5EF),
+      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Brand.line), borderRadius: BorderRadius.circular(6)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+          decoration: const BoxDecoration(color: Brand.paper, border: Border(bottom: BorderSide(color: Brand.line))),
+          child: Text('What would you like to do?', style: Theme.of(context).textTheme.titleMedium),
+        ),
+        for (final (i, r) in rows.indexed) _ServiceRow(icon: r.$1, title: r.$2, sub: r.$3, path: r.$4, last: i == rows.length - 1),
+      ]),
+    );
+  }
+}
+
+class _ServiceRow extends StatefulWidget {
+  final IconData icon;
+  final String title, sub, path;
+  final bool last;
+  const _ServiceRow({required this.icon, required this.title, required this.sub, required this.path, required this.last});
+  @override
+  State<_ServiceRow> createState() => _ServiceRowState();
+}
+
+class _ServiceRowState extends State<_ServiceRow> {
+  bool h = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => h = true),
+        onExit: (_) => setState(() => h = false),
+        child: GestureDetector(
+          onTap: () => context.go(widget.path),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            decoration: BoxDecoration(
+              color: h ? Brand.greenTint : Colors.white,
+              border: widget.last ? null : const Border(bottom: BorderSide(color: Brand.line)),
+            ),
+            child: Row(children: [
+              Icon(widget.icon, color: Brand.navyBrand, size: 22),
+              const SizedBox(width: 16),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.title, style: TextStyle(fontFamily: kSans, fontSize: 15.5, fontWeight: FontWeight.w600, color: h ? Brand.blue : Brand.navy,
+                    decoration: h ? TextDecoration.underline : null, decorationColor: Brand.blue)),
+                const SizedBox(height: 2),
+                Text(widget.sub, style: const TextStyle(fontFamily: kSans, fontSize: 13.5, color: Brand.muted)),
+              ])),
+              AnimatedSlide(offset: Offset(h ? .25 : 0, 0), duration: const Duration(milliseconds: 120),
+                  child: Icon(Icons.chevron_right, color: h ? Brand.blue : Brand.muted)),
+            ]),
+          ),
+        ),
+      );
+}
+
+// ===================================================================== facts
+class _Facts extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    const facts = [
+      ('6', 'categories of protection, from copyright to business names'),
+      ('60 days', 'public opposition period after publication in the IP Gazette'),
+      ('24/7', 'online filing, payment by Orange Money, Afrimoney or card'),
+      ('QR', 'every certificate checked live against the register'),
+    ];
+    final wide = isWide(context);
+    return Container(
+      decoration: const BoxDecoration(color: Brand.paper, border: Border(top: BorderSide(color: Brand.line), bottom: BorderSide(color: Brand.line))),
+      padding: _gutter(context).copyWith(top: 28, bottom: 28),
       child: Constrained(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 80),
-          child: Column(children: [
-            _eyebrow('HOW IT WORKS'),
-            const SizedBox(height: 10),
-            Text('From idea to certificate in four steps', style: t.headlineMedium, textAlign: TextAlign.center),
-            const SizedBox(height: 44),
-            Wrap(spacing: 22, runSpacing: 22, alignment: WrapAlignment.center, children: [
-              for (final (i, s) in steps.indexed)
-                SizedBox(
-                  width: 270,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      CircleAvatar(radius: 26, backgroundColor: Brand.green, child: Icon(s.$1, color: Colors.white)),
-                      const SizedBox(width: 12),
-                      Text('0${i + 1}', style: t.headlineMedium?.copyWith(color: Brand.green.withValues(alpha: .25), fontWeight: FontWeight.w900)),
-                    ]),
-                    const SizedBox(height: 16),
-                    Text(s.$2, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(s.$3, style: t.bodyMedium?.copyWith(height: 1.5, color: t.bodyMedium?.color?.withValues(alpha: .7))),
-                  ]),
-                ).animate().fadeIn(delay: (120 * i).ms).slideX(begin: .1),
+        child: LayoutBuilder(builder: (context, c) => Wrap(children: [
+          for (final (i, f) in facts.indexed)
+            SizedBox(
+              width: wide ? c.maxWidth / 4 : c.maxWidth,
+              child: Container(
+                padding: EdgeInsets.fromLTRB(wide && i > 0 ? 24 : 0, 8, 16, 8),
+                decoration: BoxDecoration(border: wide && i > 0 ? const Border(left: BorderSide(color: Brand.line)) : null),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(f.$1, style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: Brand.navyBrand)),
+                  const SizedBox(height: 4),
+                  Text(f.$2, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14)),
+                ]),
+              ),
+            ),
+        ])),
+      ),
+    );
+  }
+}
+
+// ===================================================================== protection types
+class _Protection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    final cols = w > 1100 ? 3 : w > 700 ? 2 : 1;
+    final t = Theme.of(context).textTheme;
+    return Container(
+      color: Colors.white,
+      padding: _gutter(context).copyWith(top: 72, bottom: 72),
+      child: Constrained(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Eyebrow('Types of protection'),
+          const SizedBox(height: 10),
+          Text('Find the right protection for your work', style: t.headlineLarge?.copyWith(color: Brand.navyBrand)),
+          const SizedBox(height: 8),
+          Text('Each category is governed by its own Act of Parliament and lasts for a different term.', style: t.bodyLarge?.copyWith(color: Brand.muted)),
+          const SizedBox(height: 32),
+          LayoutBuilder(builder: (context, c) {
+            final tileW = (c.maxWidth - (cols - 1) * 16) / cols;
+            return Wrap(spacing: 16, runSpacing: 16, children: [
+              for (final ip in ipTypes) SizedBox(width: tileW, child: _TypeTile(ip)),
+            ]);
+          }),
+        ]),
+      ),
+    );
+  }
+}
+
+class _TypeTile extends StatefulWidget {
+  final IpTypeInfo ip;
+  const _TypeTile(this.ip);
+  @override
+  State<_TypeTile> createState() => _TypeTileState();
+}
+
+class _TypeTileState extends State<_TypeTile> {
+  bool h = false;
+  @override
+  Widget build(BuildContext context) {
+    final ip = widget.ip;
+    final t = Theme.of(context).textTheme;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => h = true),
+      onExit: (_) => setState(() => h = false),
+      child: GestureDetector(
+        onTap: () => context.go('/apply?type=${ip.key}'),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          height: 214,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: h ? Brand.navyBrand : Brand.line, width: h ? 1.5 : 1),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              IpBadge(ip.key, size: 38),
+              const Spacer(),
+              Flexible(child: Text(ip.protection, style: mono(size: 12, color: Brand.muted), overflow: TextOverflow.ellipsis)),
+            ]),
+            const SizedBox(height: 16),
+            Text(ip.label, style: t.headlineSmall?.copyWith(color: Brand.navyBrand)),
+            const SizedBox(height: 6),
+            Expanded(child: Text(ip.blurb, style: t.bodyMedium?.copyWith(color: Brand.muted))),
+            Row(children: [
+              Text('Start application', style: TextStyle(fontFamily: kSans, fontWeight: FontWeight.w600, color: Brand.blue,
+                  decoration: h ? TextDecoration.underline : null, decorationColor: Brand.blue)),
+              const SizedBox(width: 4),
+              AnimatedSlide(offset: Offset(h ? .3 : 0, 0), duration: const Duration(milliseconds: 140),
+                  child: const Icon(Icons.arrow_forward, size: 16, color: Brand.blue)),
             ]),
           ]),
         ),
@@ -327,73 +363,111 @@ class _HowItWorks extends StatelessWidget {
   }
 }
 
-class _ComplianceBand extends StatelessWidget {
+// ===================================================================== process
+class _Process extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final wide = isWide(context);
-    return Constrained(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 80),
-        child: Container(
-          padding: EdgeInsets.all(wide ? 56 : 28),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            gradient: const LinearGradient(colors: [Brand.navy, Color(0xFF13325E)]),
-          ),
-          child: Flex(direction: wide ? Axis.horizontal : Axis.vertical, children: [
-            Flexible(
-              flex: wide ? 1 : 0,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('LEGAL COMPLIANCE HUB', style: TextStyle(color: Brand.gold, fontWeight: FontWeight.w800, letterSpacing: 2)),
-                const SizedBox(height: 12),
-                Text('Not sure which licence or protection you need?', style: t.headlineMedium?.copyWith(color: Colors.white)),
-                const SizedBox(height: 14),
-                Text('Answer a few questions and get a recommended open-source licence, step-by-step guidance on copyright, '
-                    'patents and trademarks under Sierra Leone law, and a Digital Public Goods Standard readiness score.',
-                    style: t.bodyLarge?.copyWith(color: Colors.white70, height: 1.6)),
-                const SizedBox(height: 26),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: Brand.gold, foregroundColor: Brand.navy),
-                  onPressed: () => context.go('/compliance'),
-                  icon: const Icon(Icons.gavel_rounded), label: const Text('Open the Compliance Hub')),
-              ]),
+    const steps = [
+      ('Create an account', 'Confirm your email with a six-digit code.'),
+      ('Complete the form', 'Guided steps; similar trademarks are flagged as you type.'),
+      ('Upload documents', 'Identity and specimens, stored privately.'),
+      ('Pay the fee', 'Mobile money or card through Monime, confirmed automatically.'),
+      ('Examination', 'An examiner reviews it; trademarks are published for 60 days.'),
+      ('Certificate', 'Download a certificate with a QR code anyone can verify.'),
+    ];
+    Widget step(int i) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: 34, height: 34, alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: Brand.navyBrand, width: 1.5)),
+              child: Text('${i + 1}', style: mono(size: 14, color: Brand.navyBrand, weight: FontWeight.w600)),
             ),
-            SizedBox(width: wide ? 50 : 0, height: wide ? 0 : 30),
-            Flexible(
-              flex: wide ? 1 : 0,
-              child: Wrap(spacing: 12, runSpacing: 12, children: const [
-                _Pill(Icons.balance_rounded, 'Licence advisor'),
-                _Pill(Icons.public_rounded, 'DPG Standard check'),
-                _Pill(Icons.copyright_rounded, 'Copyright guide'),
-                _Pill(Icons.lightbulb_outline_rounded, 'Patentability test'),
-                _Pill(Icons.verified_outlined, 'Trademark clearance'),
-                _Pill(Icons.privacy_tip_outlined, 'Data protection tips'),
-              ]),
-            ),
+            if (wide && i < steps.length - 1) const Expanded(child: Divider(color: Brand.line, thickness: 1.5, indent: 8, endIndent: 8)),
           ]),
-        ),
+          const SizedBox(height: 14),
+          Text(steps[i].$1, style: t.titleMedium),
+          const SizedBox(height: 4),
+          Text(steps[i].$2, style: t.bodySmall?.copyWith(fontSize: 14)),
+        ]);
+    return Container(
+      color: Brand.paper,
+      padding: _gutter(context).copyWith(top: 72, bottom: 72),
+      child: Constrained(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Eyebrow('How registration works'),
+          const SizedBox(height: 10),
+          Text('From application to certificate', style: t.headlineLarge?.copyWith(color: Brand.navyBrand)),
+          const SizedBox(height: 36),
+          wide
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var i = 0; i < steps.length; i++) Expanded(child: Padding(padding: const EdgeInsets.only(right: 12), child: step(i)))])
+              : Column(children: [for (var i = 0; i < steps.length; i++) Padding(padding: const EdgeInsets.only(bottom: 24), child: step(i))]),
+        ]),
       ),
     );
   }
 }
 
-class _Pill extends StatelessWidget {
-  final IconData i;
-  final String l;
-  const _Pill(this.i, this.l);
+// ===================================================================== compliance
+class _ComplianceBand extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(i, color: Brand.gold, size: 20),
-          const SizedBox(width: 10),
-          Text(l, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final wide = isWide(context);
+    const tools = [
+      ('Which protection do I need?', 'Answer one question and get the right category and the Act that governs it.'),
+      ('Software licence advisor', 'Choose between MIT, Apache, GPL and others, with your obligations explained.'),
+      ('Digital Public Goods check', 'Score your project against the nine indicators of the DPG Standard.'),
+    ];
+    return Container(
+      color: Brand.navyBrand,
+      padding: _gutter(context).copyWith(top: 64, bottom: 64),
+      child: Constrained(
+        child: Flex(direction: wide ? Axis.horizontal : Axis.vertical, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Flexible(
+            flex: wide ? 4 : 0,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Eyebrow('Legal compliance hub', color: Color(0xFF8FD3A6)),
+              const SizedBox(height: 10),
+              Text('Understand the law before you file.', style: t.headlineLarge?.copyWith(color: Colors.white)),
+              const SizedBox(height: 12),
+              Text('Free guidance on Sierra Leone’s Copyright, Trade Marks, Patents and Industrial Designs, and Registration of Business Acts.',
+                  style: t.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: .78))),
+              const SizedBox(height: 22),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white, width: 1.5)),
+                onPressed: () => context.go('/compliance'), child: const Text('Open the compliance hub')),
+            ]),
+          ),
+          SizedBox(width: wide ? 56 : 0, height: wide ? 0 : 32),
+          Flexible(
+            flex: wide ? 6 : 0,
+            child: Column(children: [
+              for (final (i, tl) in tools.indexed)
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: i == 0 ? .25 : .15)))),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('0${i + 1}', style: mono(size: 14, color: const Color(0xFF8FD3A6), weight: FontWeight.w600)),
+                    const SizedBox(width: 20),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tl.$1, style: t.titleMedium?.copyWith(color: Colors.white)),
+                      const SizedBox(height: 4),
+                      Text(tl.$2, style: t.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .72))),
+                    ])),
+                  ]),
+                ),
+            ]),
+          ),
         ]),
-      );
+      ),
+    );
+  }
 }
 
+// ===================================================================== verify
 class _VerifyBand extends StatefulWidget {
   @override
   State<_VerifyBand> createState() => _VerifyBandState();
@@ -404,46 +478,78 @@ class _VerifyBandState extends State<_VerifyBand> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    void go() {
-      if (c.text.trim().isNotEmpty) context.go('/explore?q=${Uri.encodeComponent(c.text.trim())}');
-    }
-    return Constrained(
-      maxWidth: 760,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 80),
-        child: Column(children: [
-          _eyebrow('PUBLIC REGISTER'),
+    void go() { if (c.text.trim().isNotEmpty) context.go('/explore?q=${Uri.encodeComponent(c.text.trim())}'); }
+    return Container(
+      color: Colors.white,
+      padding: _gutter(context).copyWith(top: 64, bottom: 64),
+      child: Constrained(
+        maxWidth: 760,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Eyebrow('Certificate verification'),
           const SizedBox(height: 10),
-          Text('Verify any registered IP or certificate', style: t.headlineMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 24),
-          TextField(
-            controller: c,
-            onSubmitted: (_) => go(),
-            decoration: InputDecoration(
-              hintText: 'Search by title, owner, reference or registration number…',
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: Padding(padding: const EdgeInsets.all(6), child: FilledButton(onPressed: go, child: const Text('Search'))),
-            ),
-          ),
+          Text('Received a certificate? Check it is genuine.', style: t.headlineMedium?.copyWith(color: Brand.navyBrand)),
+          const SizedBox(height: 8),
+          Text('Scan the QR code on the certificate, or enter the registration number below.', style: t.bodyLarge?.copyWith(color: Brand.muted)),
+          const SizedBox(height: 20),
+          Row(children: [
+            Expanded(child: TextField(controller: c, onSubmitted: (_) => go(), style: mono(size: 15),
+                decoration: const InputDecoration(hintText: 'SL-TM-2026-7F3A21', prefixIcon: Icon(Icons.qr_code_2_outlined)))),
+            const SizedBox(width: 8),
+            SizedBox(height: 52, child: FilledButton(onPressed: go, child: const Text('Verify'))),
+          ]),
         ]),
       ),
     );
   }
 }
 
-class _Footer extends StatelessWidget {
+// ===================================================================== footer
+class PublicFooter extends StatelessWidget {
+  const PublicFooter({super.key});
   @override
-  Widget build(BuildContext context) => Container(
-        color: Brand.navy,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-        child: Constrained(
-          child: Wrap(spacing: 40, runSpacing: 20, alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            const BrandLogo(light: true),
-            const Text('Office of the Administrator & Registrar General  •  Freetown, Sierra Leone',
-                style: TextStyle(color: Colors.white60)),
-            Text('© ${DateTime.now().year} OARG Sierra Leone — Open-source Digital Public Good (MIT)',
-                style: const TextStyle(color: Colors.white38)),
-          ]),
+  Widget build(BuildContext context) {
+    final wide = isWide(context);
+    const head = TextStyle(fontFamily: kSans, color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14);
+    final body = TextStyle(fontFamily: kSans, color: Colors.white.withValues(alpha: .7), fontSize: 13.5, height: 1.9);
+    Widget col(String title, List<(String, String?)> links) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: head),
+          const SizedBox(height: 10),
+          for (final l in links)
+            l.$2 == null
+                ? Text(l.$1, style: body)
+                : InkWell(onTap: () => context.go(l.$2!),
+                    child: Text(l.$1, style: body.copyWith(decoration: TextDecoration.underline, decorationColor: Colors.white38))),
+        ]);
+    final cols = [
+      SizedBox(width: wide ? 340 : double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const LogoLockup(size: 34, light: true),
+        const SizedBox(height: 14),
+        Text('The official online service of the Office of the Administrator and Registrar General for registering and protecting intellectual property in Sierra Leone.',
+            style: body.copyWith(height: 1.6)),
+      ])),
+      col('Services', [('Start an application', '/register'), ('Search the register', '/explore'), ('IP Gazette', '/gazette'), ('Compliance hub', '/compliance')]),
+      col('Legislation', [('Copyright Act, 2011', null), ('Trade Marks Act, 2014', null), ('Patents and Industrial Designs Act, 2012', null), ('Registration of Business Act, 2007', null)]),
+      col('Support', [('Help & guidance', '/help'), ('Contact the help desk', '/support'), ('Freetown, Sierra Leone', null)]),
+    ];
+    return Container(
+      color: Brand.greenDeep,
+      child: Column(children: [
+        Padding(
+          padding: _gutter(context).copyWith(top: 48, bottom: 36),
+          child: Constrained(child: Wrap(spacing: 56, runSpacing: 32, children: cols)),
         ),
-      );
+        Container(
+          padding: _gutter(context).copyWith(top: 16, bottom: 16),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .12)))),
+          child: Constrained(
+            child: Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 8, children: [
+              Text('© ${DateTime.now().year} Office of the Administrator and Registrar General, Sierra Leone', style: body.copyWith(height: 1.3, fontSize: 12.5)),
+              Text('Open-source Digital Public Good · MIT licence', style: body.copyWith(height: 1.3, fontSize: 12.5)),
+            ]),
+          ),
+        ),
+        const FlagBand(height: 4),
+      ]),
+    );
+  }
 }

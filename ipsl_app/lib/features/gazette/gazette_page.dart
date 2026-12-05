@@ -110,7 +110,7 @@ class _GazettePageState extends State<GazettePage> {
               if (snap.hasError) return ErrorView(snap.error!);
               if (!snap.hasData) return const LoadingView();
               if (snap.data!.isEmpty) {
-                return const EmptyState(icon: Icons.newspaper_rounded, title: 'No publications', message: 'There are no applications currently open for opposition.');
+                return const EmptyState(icon: Icons.newspaper_outlined, title: 'No publications', message: 'There are no applications currently open for opposition.');
               }
               return Column(children: [
                 for (final (i, g) in snap.data!.indexed) _entry(g).animate().fadeIn(delay: (40 * i).ms).slideY(begin: .05),
@@ -167,7 +167,7 @@ class _GazettePageState extends State<GazettePage> {
               ]),
             ),
             const SizedBox(width: 16),
-            if (open) OutlinedButton.icon(onPressed: () => _oppose(g), icon: const Icon(Icons.gavel_rounded, size: 18), label: const Text('Oppose')),
+            if (open) OutlinedButton.icon(onPressed: () => _oppose(g), icon: const Icon(Icons.gavel_outlined, size: 18), label: const Text('Oppose')),
           ]),
         ]),
       ),

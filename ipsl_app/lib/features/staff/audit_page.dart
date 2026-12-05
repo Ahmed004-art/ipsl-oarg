@@ -41,7 +41,7 @@ class _AuditPageState extends State<AuditPage> {
       Constrained(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PageHeader('Audit Logs', subtitle: 'Tamper-evident record of every change, written by database triggers.',
-              actions: [IconButton.filledTonal(onPressed: () => setState(() => future = _load()), icon: const Icon(Icons.refresh_rounded))]),
+              actions: [IconButton.filledTonal(onPressed: () => setState(() => future = _load()), icon: const Icon(Icons.refresh_outlined))]),
           Wrap(spacing: 8, children: [
             for (final t in [null, 'applications', 'payments', 'documents', 'profiles', 'fee_schedule'])
               ChoiceChip(label: Text(t ?? 'All'), selected: table == t, onSelected: (_) => setState(() { table = t; future = _load(); })),
@@ -52,7 +52,7 @@ class _AuditPageState extends State<AuditPage> {
             builder: (context, snap) {
               if (snap.hasError) return ErrorView(snap.error!);
               if (!snap.hasData) return const LoadingView();
-              if (snap.data!.isEmpty) return const EmptyState(icon: Icons.history_rounded, title: 'No activity', message: 'Changes will be logged here.');
+              if (snap.data!.isEmpty) return const EmptyState(icon: Icons.history_outlined, title: 'No activity', message: 'Changes will be logged here.');
               return Column(children: [
                 for (final l in snap.data!)
                   Card(

@@ -24,7 +24,7 @@ class VerifyPage extends StatelessWidget {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
           final r = snap.data as Map<String, dynamic>?;
           if (r == null) {
-            return const EmptyState(icon: Icons.gpp_bad_rounded, title: 'Record not found',
+            return const EmptyState(icon: Icons.gpp_bad_outlined, title: 'Record not found',
                 message: 'This certificate could not be verified. It may be invalid, revoked, or not yet published.');
           }
           final registered = r['status'] == 'registered';
@@ -39,10 +39,9 @@ class VerifyPage extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(gradient: registered ? Brand.heroGradient : const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)])),
+                    decoration: BoxDecoration(color: registered ? Brand.success : Brand.blue),
                     child: Column(children: [
-                      Icon(registered ? Icons.verified_rounded : Icons.campaign_rounded, size: 72, color: Colors.white)
-                          .animate().scale(curve: Curves.elasticOut, duration: 900.ms),
+                      Icon(registered ? Icons.verified_outlined : Icons.campaign_outlined, size: 72, color: Colors.white),
                       const SizedBox(height: 10),
                       Text(registered ? 'Authentic & Registered' : 'Published — pending registration',
                           style: t.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),

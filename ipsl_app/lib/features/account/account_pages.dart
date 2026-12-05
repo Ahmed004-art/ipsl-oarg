@@ -22,13 +22,13 @@ class NotificationsPage extends ConsumerWidget {
           PageHeader('Notifications', subtitle: 'Live updates on your applications.', actions: [
             OutlinedButton.icon(
               onPressed: () => sb.from('notifications').update({'is_read': true}).eq('user_id', sb.auth.currentUser!.id).eq('is_read', false),
-              icon: const Icon(Icons.done_all_rounded), label: const Text('Mark all read')),
+              icon: const Icon(Icons.done_all_outlined), label: const Text('Mark all read')),
           ]),
           notes.when(
             loading: () => const LoadingView(),
             error: (e, _) => ErrorView(e),
             data: (list) {
-              if (list.isEmpty) return const EmptyState(icon: Icons.notifications_off_rounded, title: 'All caught up', message: 'You have no notifications.');
+              if (list.isEmpty) return const EmptyState(icon: Icons.notifications_off_outlined, title: 'All caught up', message: 'You have no notifications.');
               final rows = list.reversed.toList();
               return Column(children: [
                 for (final (i, n) in rows.indexed)
@@ -36,7 +36,7 @@ class NotificationsPage extends ConsumerWidget {
                     key: ValueKey(n['id']),
                     direction: DismissDirection.endToStart,
                     background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20),
-                        child: const Icon(Icons.delete_rounded, color: Brand.danger)),
+                        child: const Icon(Icons.delete_outlined, color: Brand.danger)),
                     onDismissed: (_) => sb.from('notifications').delete().eq('id', n['id']),
                     child: Card(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -45,7 +45,7 @@ class NotificationsPage extends ConsumerWidget {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                         leading: CircleAvatar(
                           backgroundColor: Brand.green.withValues(alpha: .12),
-                          child: Icon(n['is_read'] == true ? Icons.notifications_none_rounded : Icons.notifications_active_rounded, color: Brand.green)),
+                          child: Icon(n['is_read'] == true ? Icons.notifications_none_outlined : Icons.notifications_active_outlined, color: Brand.green)),
                         title: Text(n['title'], style: TextStyle(fontWeight: n['is_read'] == true ? FontWeight.w600 : FontWeight.w900)),
                         subtitle: Text('${n['body'] ?? ''}\n${fmtDateTime(n['created_at'])}'),
                         isThreeLine: true,
@@ -116,7 +116,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       Positioned(right: 0, bottom: 0, child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(color: Brand.gold, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
-                        child: const Icon(Icons.photo_camera_rounded, size: 14, color: Brand.navy),
+                        child: const Icon(Icons.photo_camera_outlined, size: 14, color: Brand.navy),
                       )),
                     ]),
                   ),
@@ -137,18 +137,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             child: Form(
               key: _form,
               child: Column(children: [
-                TextFormField(controller: f['full_name'], decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.badge_rounded)),
+                TextFormField(controller: f['full_name'], decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.badge_outlined)),
                     validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
                 const SizedBox(height: 14),
-                TextFormField(controller: f['phone'], decoration: const InputDecoration(labelText: 'Phone', prefixIcon: Icon(Icons.phone_rounded))),
+                TextFormField(controller: f['phone'], decoration: const InputDecoration(labelText: 'Phone', prefixIcon: Icon(Icons.phone_outlined))),
                 const SizedBox(height: 14),
-                TextFormField(controller: f['national_id'], decoration: const InputDecoration(labelText: 'National ID number (NIN)', prefixIcon: Icon(Icons.credit_card_rounded))),
+                TextFormField(controller: f['national_id'], decoration: const InputDecoration(labelText: 'National ID number (NIN)', prefixIcon: Icon(Icons.credit_card_outlined))),
                 const SizedBox(height: 14),
-                TextFormField(controller: f['organization'], decoration: const InputDecoration(labelText: 'Organisation', prefixIcon: Icon(Icons.business_rounded))),
+                TextFormField(controller: f['organization'], decoration: const InputDecoration(labelText: 'Organisation', prefixIcon: Icon(Icons.business_outlined))),
                 const SizedBox(height: 14),
-                TextFormField(controller: f['address'], decoration: const InputDecoration(labelText: 'Address', prefixIcon: Icon(Icons.home_rounded))),
+                TextFormField(controller: f['address'], decoration: const InputDecoration(labelText: 'Address', prefixIcon: Icon(Icons.home_outlined))),
                 const SizedBox(height: 14),
-                DropdownButtonFormField(initialValue: district, decoration: const InputDecoration(labelText: 'District', prefixIcon: Icon(Icons.map_rounded)),
+                DropdownButtonFormField(initialValue: district, decoration: const InputDecoration(labelText: 'District', prefixIcon: Icon(Icons.map_outlined)),
                     items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(), onChanged: (v) => district = v),
                 const SizedBox(height: 20),
                 Align(
@@ -166,7 +166,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       }
                       if (mounted) setState(() => busy = false);
                     },
-                    icon: const Icon(Icons.save_rounded), label: const Text('Save changes')),
+                    icon: const Icon(Icons.save_outlined), label: const Text('Save changes')),
                 ),
               ]),
             ),
@@ -175,7 +175,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           SectionCard(
             title: 'Security',
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(controller: newPass, obscureText: true, decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_reset_rounded))),
+              TextField(controller: newPass, obscureText: true, decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_reset_outlined))),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
